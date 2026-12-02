@@ -92,18 +92,20 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .day h2 small{font-family:var(--sans);font-weight:400;font-size:14px;color:var(--muted);margin-left:6px}
 
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) 40px 10px;gap:12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
 .row.th{background:var(--head);border-top:0;font-size:12px;color:var(--muted);padding-block:9px}
 .row .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
 .row .w{min-width:0;font-weight:700}
 .row .s{padding-top:1px}
 .row .n{display:block;margin-top:3px;font-weight:400;color:var(--muted);font-size:13px;line-height:1.45}
-.row .s{display:flex;align-items:center;gap:6px}
+.row .s{display:flex;justify-content:center}
+.row.th span:nth-child(3){text-align:center}
+.row .k{display:flex;justify-content:center;padding-top:7px}
 .row.tg{cursor:pointer;transition:background-color .15s}
 .row.tg:hover{background:var(--head)}
 .row.tg:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .row.tg[aria-expanded="true"]{background:var(--head)}
-.cv{width:7px;height:7px;margin-left:auto;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.cv{width:7px;height:7px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
 .row.tg[aria-expanded="true"] .cv{transform:rotate(225deg) translate(-1px,-1px);border-color:var(--accent)}
 /* 세부 일정(엑셀) 미니 표 */
 .det{background:var(--head);padding:0 14px 12px}
@@ -116,7 +118,7 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .xn{display:block;margin-top:2px;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.45}
 .xp{display:inline-block;margin-top:4px;font-weight:500;font-size:11.5px;color:var(--done);background:var(--done-bg);border-radius:4px;padding:1px 7px}
 @media (max-width:600px){
-  .row{grid-template-columns:46px minmax(0,1fr) auto;gap:10px;padding-inline:12px}
+  .row{grid-template-columns:46px minmax(0,1fr) 40px 10px;gap:8px;padding-inline:12px}
   .det{padding-inline:10px}
   .xr{grid-template-columns:78px minmax(0,1fr);gap:8px;padding-inline:10px}
   .xt{font-size:12px}
@@ -330,14 +332,14 @@ DAYS.forEach(function(d){
   html+='</div>';
   if(d.memo) html+='<div class="box memo"><b>메모</b> · '+esc(d.memo)+'</div>';
   html+='<div class="tbl">'+
-    '<div class="row th"><span>시간</span><span>일정</span><span>예약</span></div>';
+    '<div class="row th"><span>시간</span><span>일정</span><span>예약</span><span></span></div>';
   d.rows.forEach(function(r,i){
     if(r[2]==='done' && r[4]!==false){ okn++; ok+='<li><a href="#'+d.id+'"><span class="dt">'+d.chip.split(' ')[0]+'</span><span class="nm">'+esc(r[4]||r[1])+'</span></a></li>'; }
     var det=(DET[d.id]||[])[i], did=d.id+'-x'+i;
     html+='<div class="row'+(det?' tg':'')+'"'+(det?' role="button" tabindex="0" aria-expanded="false" aria-controls="'+did+'"':'')+
       '><span class="t">'+r[0]+'</span><span class="w">'+esc(r[1])+
       (r[3]?'<span class="n">'+esc(r[3])+'</span>':'')+'</span><span class="s">'+
-      (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+(det?'<span class="cv" aria-hidden="true"></span>':'')+'</span></div>';
+      (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+'</span><span class="k">'+(det?'<span class="cv" aria-hidden="true"></span>':'')+'</span></div>';
     /* 기본 일정에 예약 상태(완료·예정·현장)가 있으면 세부 일정의 예약 표시는 생략(중복 방지).
        예정이면 첫 세부 행에 '사전 예약 필요' 문구가 없을 때 추가 */
     if(det) html+='<div class="det" id="'+did+'" hidden><div class="dt-in">'+det.map(function(x,k){
