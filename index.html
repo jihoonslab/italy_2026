@@ -338,10 +338,14 @@ DAYS.forEach(function(d){
       '><span class="t">'+r[0]+'</span><span class="w">'+esc(r[1])+
       (r[3]?'<span class="n">'+esc(r[3])+'</span>':'')+'</span><span class="s">'+
       (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+(det?'<span class="cv" aria-hidden="true"></span>':'')+'</span></div>';
-    if(det) html+='<div class="det" id="'+did+'" hidden><div class="dt-in">'+det.map(function(x){
+    /* 기본 일정에 예약 상태(완료·예정·현장)가 있으면 세부 일정의 예약 표시는 생략(중복 방지).
+       예정이면 첫 세부 행에 '사전 예약 필요' 문구가 없을 때 추가 */
+    if(det) html+='<div class="det" id="'+did+'" hidden><div class="dt-in">'+det.map(function(x,k){
+      var note=x[2], mk=r[2]?'':x[3];
+      if(k===0 && r[2]==='todo' && !/예약\s*필요|예매\s*필요/.test(note+' '+(r[3]||''))) note=note?note+' · 사전 예약 필요':'사전 예약 필요';
       return '<div class="xr"><span class="xt">'+esc(x[0])+'</span><span class="xw">'+esc(x[1])+
-        (x[3]?' <i class="b '+x[3]+'">'+LBL[x[3]]+'</i>':'')+
-        (x[2]?'<span class="xn">'+esc(x[2])+'</span>':'')+
+        (mk?' <i class="b '+mk+'">'+LBL[mk]+'</i>':'')+
+        (note?'<span class="xn">'+esc(note)+'</span>':'')+
         (x[4]?'<span class="xp">준비물 · '+esc(x[4])+'</span>':'')+'</span></div>';
     }).join('')+'</div></div>';
   });
