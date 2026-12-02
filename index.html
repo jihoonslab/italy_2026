@@ -82,6 +82,10 @@ nav a.now{border-color:var(--accent);color:var(--accent)}
 
 section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--navh,76px) + 12px);display:grid;gap:10px}
 .day h2{font-family:var(--serif);font-weight:700;color:var(--accent);font-size:24px;margin:0}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.rt{display:flex;gap:6px;flex-wrap:wrap}
+.rt a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500;white-space:nowrap;transition:background-color .18s,color .18s}
+.rt a:hover,.rt a:focus-visible{background:var(--accent);color:var(--bg)}
 .day h2 small{font-family:var(--sans);font-weight:400;font-size:14px;color:var(--muted);margin-left:6px}
 
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -91,9 +95,30 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .row .w{min-width:0;font-weight:700}
 .row .s{padding-top:1px}
 .row .n{display:block;margin-top:3px;font-weight:400;color:var(--muted);font-size:13px;line-height:1.45}
+.row .s{display:flex;align-items:center;gap:6px}
+.row.tg{cursor:pointer;transition:background-color .15s}
+.row.tg:hover{background:var(--head)}
+.row.tg:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.row.tg[aria-expanded="true"]{background:var(--head)}
+.cv{width:7px;height:7px;margin-left:auto;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s}
+.row.tg[aria-expanded="true"] .cv{transform:rotate(225deg) translate(-1px,-1px);border-color:var(--accent)}
+/* 세부 일정(엑셀) 미니 표 */
+.det{background:var(--head);padding:0 14px 12px}
+.dt-in{background:var(--memo-bg);border:1px solid var(--memo-line);border-radius:8px;overflow:hidden;font-size:13px}
+.xr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:7px 12px;border-top:1px solid var(--memo-line)}
+.xr:first-child{border-top:0}
+.xt{color:var(--accent);font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
+.xw{min-width:0;font-weight:500}
+.xw .b{font-size:10.5px;padding:1px 6px;vertical-align:1px}
+.xn{display:block;margin-top:2px;font-weight:400;color:var(--muted);font-size:12.5px;line-height:1.45}
+.xp{display:inline-block;margin-top:4px;font-weight:500;font-size:11.5px;color:var(--done);background:var(--done-bg);border-radius:4px;padding:1px 7px}
 @media (max-width:600px){
   .row{grid-template-columns:46px minmax(0,1fr) auto;gap:10px;padding-inline:12px}
+  .det{padding-inline:10px}
+  .xr{grid-template-columns:78px minmax(0,1fr);gap:8px;padding-inline:10px}
+  .xt{font-size:12px}
 }
+@media (prefers-reduced-motion:reduce){.cv,.row.tg{transition:none}}
 
 .box{border-radius:8px;padding:11px 14px;font-size:13.5px;border:1px solid}
 .box b{font-weight:700}
@@ -157,13 +182,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </div>
 
 <script>
-/* [시간, 일정, 예약(done|todo|site|''), 비고] */
+/* [시간, 일정, 예약(done|todo|site|''), 비고, (예약완료 박스 표시명 | false=박스에서 제외)]
+   routes: 도시별 동선 [{c:도시, s:[구글맵 장소명...]}] · 도시 간 이동일은 도시마다 1개씩 · 구글맵 경로는 최대 10곳 */
 var DAYS=[
 {id:'d1',date:'2026-12-06',chip:'12/6 일',title:'12월 6일 (일)',sub:'밀라노 도착',
  stay:'글램 호텔 밀라노 (아고다) · 첸트랄레역 도보 3분',
  memo:'인천공항 12:15 출발(대한항공). 세종청사 04:39 고속버스로 인천공항 이동.',
+ routes:[{c:'밀라노',s:['Milano Centrale','Glam Hotel Milano','Ratana, Milano','Duomo di Milano','Galleria Vittorio Emanuele II','Glam Hotel Milano']}],
  rows:[
- ['18:05','밀라노공항 T1 도착','done','비행시간 13시간 50분 · 항공권 예약(대한항공) · 아이패드 영화 다운로드'],
+ ['18:05','밀라노공항 T1 도착','done','비행시간 13시간 50분 · 항공권 예약(대한항공) · 아이패드 영화 다운로드',false],
  ['19:00','공항 → 밀라노 첸트랄레역','site','밀라노 익스프레스(트렌이탈리아) 50분, 버스 1시간(러시아워 2시간) · 정확한 시간 확인, 기차·버스 당일 구매 가능'],
  ['20:20','숙소 체크인','','(2안) 숙소에서 저녁 후 휴식 / (3안) 두오모 광장 바로 이동'],
  ['21:00','저녁식사','','Ratana 등 확정 필요'],
@@ -171,18 +198,22 @@ var DAYS=[
 {id:'d2',date:'2026-12-07',chip:'12/7 월',title:'12월 7일 (월)',sub:'피렌체 이동',
  stay:'머큐어 피렌체 센트로 (아코르)',
  memo:'밀라노 지역 공휴일(Sant\'Ambrogio).',
+ routes:[{c:'밀라노',s:['Glam Hotel Milano','Pavè, Via Felice Casati 27, Milano','Milano Centrale']},
+  {c:'피렌체',s:['Firenze Santa Maria Novella','Mercure Firenze Centro','Mercato Centrale Firenze','Cattedrale di Santa Maria del Fiore','Piazzale Michelangelo','Ponte Vecchio','La Falterona, Firenze','Mercure Firenze Centro']}],
  rows:[
  ['08:00','아침 · Pave','','오픈 8시 · 공휴일 영업 여부·시간 확인'],
- ['09:40','밀라노 → 피렌체','done','이탈로 Prima Business · 좌석 예약 완료 · 약 2시간, 11:35 도착'],
+ ['09:40','밀라노 → 피렌체','done','이탈로 Prima Business · 좌석 예약 완료 · 약 2시간, 11:35 도착','밀라노-피렌체(이딸로)'],
  ['12:00','숙소 짐 맡기기','','얼리 체크인 가능 여부 확인 / 불가 시 가방만 맡기고 관광'],
  ['12:30','점심 · 중앙시장 2층 푸드코트','','파스타·람프레도토·피자 등 · 숙소에서 도보 5분'],
- ['13:40','두오모 성당 · 세례당 · 쿠폴라','done','쿠폴라 15시 예약, 성당 북측 입구 20분 전 줄서기'],
+ ['13:40','두오모 성당 · 세례당 · 쿠폴라','done','쿠폴라 15시 예약, 성당 북측 입구 20분 전 줄서기','브루넬레스키 패스'],
  ['16:20','미켈란젤로 광장 일몰','','가능하면 택시(15분) · 2안) 촉박하면 다음날 산타 트리니타 다리와 교체'],
  ['17:20','아르노강 산책 · 베키오 다리 야경','','광장부터 도보 약 30분'],
  ['19:20','저녁 · 티본 스테이크','','la Falterona(강화자 가이드 추천) 등']]},
 {id:'d3',date:'2026-12-08',chip:'12/8 화',title:'12월 8일 (화)',sub:'피사 & 피렌체',
  stay:'머큐어 피렌체 센트로 (아코르)',
  memo:'전국 공휴일(성모 무염시태 대축일). 열차 운행 시간표 확인 필요.',
+ routes:[{c:'피사',s:['Pisa San Rossore','Torre di Pisa','Il Prosciuttaio, Pisa','Pisa Centrale']},
+  {c:'피렌체',s:['Firenze Santa Maria Novella','Piazza della Repubblica, Firenze','Caffè Gilli, Firenze','Officina Profumo-Farmaceutica di Santa Maria Novella','Ponte Santa Trinita','Piazza del Duomo, Firenze','Mercure Firenze Centro']}],
  rows:[
  ['07:53','피렌체 SMN → 피사 S.Rossore','site','당일 기차표 구매 가능(역, 트렌이탈리아) · 09:13 도착'],
  ['09:30','피사의 사탑','todo','입장 필요 시 사전 예약 · 역에서 도보 10분'],
@@ -194,15 +225,18 @@ var DAYS=[
 {id:'d4',date:'2026-12-09',chip:'12/9 수',title:'12월 9일 (수)',sub:'우피치 · 로마 이동',
  stay:'로마 IQ 호텔 (아고다)',
  memo:'투어 집합은 시뇨리아 광장 넵투누스 분수(숙소에서 도보 20분). 18:30 피렌체 숙소에서 짐 찾기.',
+ routes:[{c:'피렌체',s:['Mercure Firenze Centro','Fontana del Nettuno, Piazza della Signoria, Firenze','Galleria degli Uffizi',"All'Antico Vinaio, Via dei Neri, Firenze",'Mercure Firenze Centro','Firenze Santa Maria Novella']},
+  {c:'로마',s:['Roma Termini','IQ Hotel Roma']}],
  rows:[
  ['08:00','체크아웃 · 호텔에 짐 맡기기','','아침식사 후'],
  ['09:00','피렌체 + 우피치 미술관 투어','done','강화자 가이드 · 투어·미술관 예약 · ~17:30'],
  ['17:45','저녁 포장 · All\'Antico Vinaio','','본점(우피치 근처), 피렌체역에도 지점 있음'],
- ['19:43','피렌체 → 로마','done','이탈로 Prima Business · 약 1시간 30분, 21:19 도착'],
+ ['19:43','피렌체 → 로마','done','이탈로 Prima Business · 약 1시간 30분, 21:19 도착','피렌체-로마(이딸로)'],
  ['21:50','숙소 체크인','','바티칸 투어 미팅시간 확인(투어 1일 전 안내) / 미팅장소 확인']]},
 {id:'d5',date:'2026-12-10',chip:'12/10 목',title:'12월 10일 (목)',sub:'바티칸',
  stay:'로마 IQ 호텔 (아고다)',
  memo:'바티칸 투어 미팅 시간은 투어 1일 전 확정. 미팅 시간 및 장소 재확인.',
+ routes:[{c:'로마',s:['IQ Hotel Roma','Pasticceria Regoli, Via dello Statuto 60, Roma','Antico Caffè Candia, Roma','Musei Vaticani','Basilica di San Pietro','Castel Sant\'Angelo','Ponte Sant\'Angelo','Ponte Umberto I, Roma','Piazza Navona','IQ Hotel Roma']}],
  rows:[
  ['07:15','아침 · 레골리','','크루아상, 마리토쪼, 카푸치노 · Via dello Statuto 60, 도보 15분'],
  ['09:00','바티칸 투어 (이인우)','done','패스트트랙, 소수정예 · 미팅: 안티코 카페 칸디아 앞 광장 · ~14:00'],
@@ -213,6 +247,7 @@ var DAYS=[
 {id:'d6',date:'2026-12-11',chip:'12/11 금',title:'12월 11일 (금)',sub:'로마 시내',
  stay:'머큐어 로마 센트로 콜로세오 (아코르)',
  memo:'20:00 머큐어 체크인. 아침식사 장소 미정.',
+ routes:[{c:'로마',s:['Mercure Roma Centro Colosseo','Piazza Navona','Pantheon, Roma','Chiesa di Sant\'Ignazio di Loyola, Roma','Fontana di Trevi','Piazza di Spagna','Terrazza del Pincio','Piazza del Popolo','Altare della Patria','Colosseo']}],
  rows:[
  ['08:30','체크아웃 → 머큐어로 이동 · 짐 맡기기','','택시 약 10분 · 얼리 체크인 가능 시 체크인'],
  ['10:30','나보나 광장','','머큐어에서 택시 15분'],
@@ -226,11 +261,13 @@ var DAYS=[
 {id:'d7',date:'2026-12-12',chip:'12/12 토',title:'12월 12일 (토)',sub:'콜로세움 · 베네치아 이동',
  stay:'U-비저너리 베네치아 (아고다) · 조식 포함',
  memo:'',
+ routes:[{c:'로마',s:['Mercure Roma Centro Colosseo','Colosseo','Foro Romano','Palatino','Mercure Roma Centro Colosseo','Roma Termini']},
+  {c:'베네치아',s:['Venezia Santa Lucia','U-Visionary Venezia Hotel, Rio Terà Lista di Spagna 121, Venezia','Ferrovia, Venezia','Piazza San Marco','Ponte di Rialto','U-Visionary Venezia Hotel, Rio Terà Lista di Spagna 121, Venezia']}],
  rows:[
  ['~08:00','호텔 조식','','호텔 예약 시 조식 포함'],
- ['08:30','콜로세움 다락 · 포로 로마노 · 팔라티노','done','콜로세움 다락 예약(공홈) · 숙소에서 도보 6분'],
+ ['08:30','콜로세움 다락 · 포로 로마노 · 팔라티노','done','콜로세움 다락 예약(공홈) · 숙소에서 도보 6분','콜로세움 다락'],
  ['11:30','체크아웃 → 테르미니역','','숙소 체크아웃 시간 확인'],
- ['12:55','로마 → 베네치아','done','이탈로 · 약 4시간, 16:55 도착'],
+ ['12:55','로마 → 베네치아','done','이탈로 · 약 4시간, 16:55 도착','로마-베네치아(이딸로)'],
  ['17:20','숙소 체크인','','산타루치아역에서 이동'],
  ['17:50','수상버스 24시간권 구입','site','페로비아 정류장 · 첫 태그부터 24시간 · 탑승 전 단말기 태그 필수'],
  ['18:00','1번 수상버스 → 산마르코 광장','','페로비아 → 산마르코 발라레소, 대운하 야경'],
@@ -238,6 +275,8 @@ var DAYS=[
 {id:'d8',date:'2026-12-13',chip:'12/13 일',title:'12월 13일 (일)',sub:'베네치아 · 밀라노 이동',
  stay:'글램 호텔 밀라노 (아고다) · 첸트랄레역 도보 3분',
  memo:'베네치아 호텔 조식 후 체크아웃, 짐 맡기기. 18:00 저녁 후 짐 찾기.',
+ routes:[{c:'베네치아',s:['U-Visionary Venezia Hotel, Rio Terà Lista di Spagna 121, Venezia','Ponte di Rialto','Palazzo Ducale, Venezia','Basilica di Santa Maria della Salute','Ponte dell\'Accademia','Cantine del Vino già Schiavi, Venezia','Basilica di San Marco','Libreria Acqua Alta, Venezia','U-Visionary Venezia Hotel, Rio Terà Lista di Spagna 121, Venezia','Venezia Santa Lucia']},
+  {c:'밀라노',s:['Milano Centrale','Glam Hotel Milano']}],
  rows:[
  ['08:50','리알토 다리','','호텔에서 도보 30분'],
  ['09:30','두칼레 궁전 · 탄식의 다리','todo','사전 예약 필요'],
@@ -246,11 +285,12 @@ var DAYS=[
  ['14:30','산 마르코 대성당','todo','사전 예약 필요 · 팔라 도로 포함, 테라스 제외 · 코레르 박물관(2층 커피, 광장 전망)'],
  ['15:45','산 마르코 종탑 일몰','todo','사전 예약 필요 · 일몰 16:25 예상'],
  ['16:50','아쿠아 알타 서점','','서점-리알토 도보 10분, 리알토-페로비아 11분'],
- ['19:48','베네치아 → 밀라노','done','트렌이탈리아 슈퍼이코노미/프리미엄, 환불 2일 전 · 약 2시간 30분, 22:16 도착'],
+ ['19:48','베네치아 → 밀라노','done','트렌이탈리아 슈퍼이코노미/프리미엄, 환불 2일 전 · 약 2시간 30분, 22:16 도착','베네치아-밀라노(트렌이탈리아)'],
  ['22:40','숙소 체크인','','첸트랄레역 도보 3분']]},
 {id:'d9',date:'2026-12-14',chip:'12/14 월',title:'12월 14일 (월)',sub:'밀라노 · 출국',
  stay:'',
  memo:'',
+ routes:[{c:'밀라노',s:['Glam Hotel Milano','Starbucks Reserve Roastery Milano','Duomo di Milano','Museo Teatrale alla Scala','Brera, Milano','Castello Sforzesco','Arco della Pace, Milano','Glam Hotel Milano','Milano Centrale']}],
  rows:[
  ['07:30','체크아웃 · 짐 맡기기','',''],
  ['08:00','아침 · 스타벅스 리저브 로스터리','','옛 우체국 건물 · 커피·굿즈 구경 · 첸트랄레 M3 → Duomo역'],
@@ -260,22 +300,48 @@ var DAYS=[
  ['13:50','스포르체스코 성','','성 안뜰 + 셈피오네 공원 입구 · 성 뒤편 평화의 문 전망'],
  ['14:50','숙소 짐 찾기 · 휴식','','Lanza역 M2 → 첸트랄레역'],
  ['16:00','첸트랄레역 → 밀라노공항 T1','site','밀라노 익스프레스 1시간, 버스 1시간 30분 내외 · 정확한 시간 확인'],
- ['20:05','밀라노공항 T1 출발','done','대한항공 · 12/15 15:45 인천공항 T2 도착(비행시간 11시간 40분)']]}
+ ['20:05','밀라노공항 T1 출발','done','대한항공 · 12/15 15:45 인천공항 T2 도착(비행시간 11시간 40분)',false]]}
 ];
+/* 일정별 세부(엑셀 일정표 시트 · 현재 일정 ~ 다음 일정 전까지): [시간, 일정, 내용·비고, 예약(done|todo), 준비물] */
+var DET={
+d1:[[["18:05–19:00", "입국심사/수하물/세관신고", "", "", ""]], [["19:00–20:00", "이동(밀라노공항 T1 → 밀라노 첸트랄레역)", "밀라노 익스프레스(트랜이탈리아) 기준 50분, 버스 1시간(러시아워시 2시간) · 정확한 시간 별도 확인 필요, 기차 & 버스 당일 구매 가능", "todo", ""], ["20:00–20:20", "이동(밀라노 첸트랄레역 → 숙소)", "도보 3분", "", ""]], [["20:20–20:40", "숙소 체크인", "(3안) 밀라노 두오모 광장 바로 이동/관광, (2안) 숙소에서 저녁식사 후 휴식", "done", "바우처"], ["20:40–21:00", "이동(숙소 → 식당, 숙소 인근)", "", "", ""]], [["21:00–22:00", "저녁식사", "Ratana 등 확정 필요", "", ""], ["22:00–22:30", "이동(식당 → 두오모광장)", "", "", ""]], [["22:30–23:30", "밀라노 야경(두오모광장 트리 / 갤러리아 트리)", "", "", ""], ["23:30–24:00", "이동(갤러리아 → 숙소)", "", "", ""]]],
+d2:[[["08:00–08:30", "아침식사(Pave, 오픈 8시)", "영업여부 및 시간 확인 필요(밀라노 지역 공휴일 - Sant'Ambrogio)", "", ""], ["08:30–08:45", "이동(식당 → 숙소, 도보 10분)", "", "", ""], ["08:45–09:00", "숙소 짐찾기", "", "", ""], ["09:00–09:20", "이동(숙소 → 밀라노 첸트랄레역, 도보 5분 이내)", "", "", ""]], [["09:40–11:35", "이동(밀라노 → 피렌체)", "고속열차 기준 약 2시간 소요 / Prima Business / 좌석예약완료 · 열차 예약(이탈로)", "done", "바우처"], ["11:35–12:00", "이동(피렌체 SMN역 → 숙소)", "", "", ""]], [["12:00–12:20", "숙소 짐 맡기기(얼리 체크인 가능 시 체크인)", "얼리 체크인 가능 여부 확인 / 불가시 가방만 맡기고 관광", "", ""]], [["12:30–13:30", "점심식사(중앙시장 2층 푸드코트 식사, 숙소에서 도보 5분)", "파스타·람프레도토·피자 등", "", ""], ["13:30–13:40", "이동(중앙시장-두오모 성당, 도보 10분)", "", "", ""]], [["13:40–16:00", "피렌체 두오모 성당 내부 / 세례당 외부 / 쿠폴라", "쿠폴라 15시 예약, 성당 북측입구 20분전 줄서기", "done", ""], ["16:00–16:20", "이동(택시 15분, 도보 30분)", "가능하면 택시로 이동", "", ""]], [["16:20–17:20", "미켈란젤로 광장 일몰", "2안) 일정 촉박한 경우, 명일 산타 트리니타 다리 일정과 변경 가능", "", ""]], [["17:20–19:00", "베키오다리 야경(아르노강산책)", "광장부터 도보 이동(약 30분)", "", ""]], [["19:20–20:20", "저녁식사(티본 스테이크)", "la Falterona(강화자 가이드 추천) 등", "", ""], ["20:20–20:40", "이동(식당-숙소)", "", "", ""], ["20:40–21:00", "숙소 체크인", "도착해서 체크인 못한 경우", "", ""]]],
+d3:[[["07:53–09:13", "이동(피렌체-피사, 산 로쏘레역)", "당일 기차표 구매 가능(역에서 구매, 트렌이탈리아 구매 가능)", "todo", ""], ["09:20–09:30", "이동(역-사탑, 도보 10분 내외)", "", "", ""]], [["09:30–11:00", "피사 관광(피사의사탑)", "입장 필요시 사전 예약 필요", "todo", ""], ["11:00–11:30", "이동(사탑-식당)", "", "", ""]], [["11:30–12:30", "점심식사(피사 중앙역 인근, 미정)", "Il Prosciuttaio 등", "", ""], ["12:30–12:50", "이동(식당-중앙역)", "", "", ""]], [["13:09–14:01", "이동(피사-피렌체)", "당일 기차표 구매 가능", "todo", ""], ["14:05–14:15", "이동(역-광장)", "", "", ""]], [["14:15–15:30", "레푸블리카 광장 / 카페 길리 / 산타마리아 노벨라 약국", "카페 길리 or Ala Grande Caff", "", ""], ["15:30–16:00", "이동(약국-일몰장소)", "", "", ""]], [["16:00–17:30", "산타 트리니타 다리(일몰)", "아르노강+베키오 다리 조망(2안 피에솔레, 트램+버스 약 1시간 이동시간 필요)", "", ""], ["17:30–18:00", "이동(다리-식당)", "", "", ""]], [["18:00–19:00", "저녁식사(미정)", "", "", ""], ["19:00–20:00", "두오모광장 야경 감상(미정 / 카페 등)", "", "", ""]]],
+d4:[[["08:00–08:25", "숙소 체크아웃 / 호텔 짐 맡기기", "", "", ""], ["08:25–08:45", "이동(숙소-시뇨리아 광장 넵투누스 분수, 도보 20분)", "", "", ""]], [["09:00–17:30", "피렌체우피치투어", "피렌체투어 + 우피치 미술관 투어(강화자) · 투어, 미술관 예약", "done", "바우처"]], [["17:45–18:00", "저녁식사 구매(포장)", "All’Antico Vinaio 본점(우피치 근처), 피렌체역에도 지점 있음", "", ""], ["18:00–18:30", "이동(우피치-숙소)", "", "", ""], ["18:30–18:50", "짐찾기", "", "", ""], ["18:50–19:20", "이동(숙소 → 피렌체SMN역)", "", "", ""]], [["19:43–21:19", "이동(피렌체 → 로마)", "고속열차 기준 약 1시간 30분 소요 · 열차 예약(이탈로, Prima Business)", "done", "바우처"], ["21:20–21:50", "이동(로마테르미니역 → 숙소)", "", "", ""]], [["21:50–22:20", "숙소 체크인", "바티칸투어 미팅시간 확인(투어 1일전 안내)  / 미팅장소 확인", "", ""]]],
+d5:[[["07:15–08:00", "아침식사(레골리)", "크루아상, 마리토쪼, 카푸치노", "", ""], ["08:00–08:40", "이동(비토리오 에마누엘레역 → 치프로역, 지하철 25분)", "", "", ""], ["08:40–08:50", "이동(치프로역 → 안티코 카페 칸디아 앞 광장, 도보 5분)", "미팅장소 : 안티코 카페 칸디아 앞 광장", "", ""]], [["09:00–14:00", "바티칸투어", "이인우 바티칸 투어(패스트트랙, 소수정예) · 투어예약(이인우)", "done", "바우처"]], [["14:30–15:50", "성 베드로 대성당 쿠폴라", "사전 예약 필요", "todo", ""], ["15:50–16:10", "이동(성당-성)", "바티칸 근처 골목(보르고 피오)", "", ""]], [["16:10–17:10", "산탄젤로 성(내부, 테라스 일몰 16:40)", "", "", ""]], [["17:10–17:30", "천사의 다리 → 움베르토 1세 다리(해 진 직후 풍경)", "테베레 강 너머 성 베드로 돔·산탄젤로 성", "", ""]], [["17:30–18:00", "나보나 광장 야경", "다리에서 도보 5분 / 크리스마스 마켓(2026 일정 확인)", "", ""], ["18:00–19:00", "저녁식사(미정)", "", "", ""], ["19:00–19:30", "이동(나보나 광장-숙소, 버스 15분)", "버스·택시 약 15분 또는 도보 30분", "", ""]]],
+d6:[[["08:30–09:00", "숙소 체크아웃", "", "", ""], ["09:00–09:30", "이동(IQ 호텔 → 머큐어 로마 센트로 콜로세오, 택시 10분)", "택시 약 10분 / Via Labicana 144", "", ""], ["09:30–10:00", "숙소 짐 맡기기(얼리 체크인 가능 시 체크인)", "", "", ""], ["10:00–10:30", "이동(머큐어 → 나보나 광장, 택시 15분)", "", "", ""]], [["10:30–11:00", "나보나 광장", "", "", ""]], [["11:00–11:45", "판테온", "", "todo", ""]], [["11:45–12:15", "산티냐치오 성당", "", "", ""], ["12:15–13:45", "점심식사(판테온 근처 / 미정)", "", "", ""]], [["14:00–14:30", "트레비 분수", "", "", ""], ["14:45–15:30", "스페인 계단 / 콘도티 거리", "", "", ""]], [["15:30–16:10", "보르게세 공원 산책", "", "", ""], ["16:10–17:10", "핀초 언덕 일몰(약 16:40)", "포폴로 광장 너머 성 베드로 돔 일몰 조망", "", ""]], [["17:10–17:45", "포폴로 광장, 코르소 거리", "도보 약 30분 + 구경 / 크리스마스 조명 / 피곤하면 택시, 버스로 이동", "", ""]], [["17:50–18:30", "비토리아노 야경, 캄피돌리오 테라스(포로 로마노 야경)", "", "", ""], ["18:30–19:00", "포리 임페리알리 거리, 콜로세움 야경", "조명 켜진 유적을 따라 걷는 밤 산책길", "", ""]], [["19:00–20:00", "저녁식사(몬티지구 등)", "", "", ""], ["20:00–20:30", "숙소 체크인", "", "", ""]]],
+d7:[[["~08:00", "호텔 조식", "호텔 예약시 조식 포함", "", ""], ["08:00–08:15", "이동(숙소-콜로세움, 도보 6분)", "", "", ""]], [["08:30–11:00", "콜로세움 다락 / 포로로마노 /  팔라티노언덕", "콜로세움 다락 예약(공홈)", "done", "바우처"], ["11:00–11:30", "이동(콜로세움-숙소)", "", "", ""]], [["11:30–12:00", "숙소 체크아웃", "숙소 체크아웃시간 확인", "", ""], ["12:00–12:30", "이동(숙소-테르미니역)", "", "", ""]], [["12:55–16:55", "이동(로마-베네치아)", "고속열차 기준 4시간 · 열차 예약(이탈로)", "done", "바우처"], ["17:00–17:20", "이동(산타루치아역-숙소)", "", "", ""]], [["17:20–17:50", "숙소 체크인", "", "", ""]], [["17:50–18:00", "수상버스 24시간권 구입(페로비아 정류장)", "첫 태그부터 24시간 / 탑승 전 단말기 태그 필수", "", ""]], [["18:00–18:45", "이동(수상버스 1번, 페로비아-산마르코 발라레소)", "대운하 야경", "", ""], ["18:45–19:20", "산마르코 광장 야경", "", "", ""], ["19:20–19:35", "이동(산마르코 광장 → 리알토, 도보 15분)", "", "", ""]], [["19:40–20:40", "저녁식사(리알토 주변)", "식당 19시 경 저녁 영업 시작 / 자릿세 별도", "", ""], ["20:40–21:10", "리알토 다리 야경", "", "", ""], ["21:10–21:40", "이동(수상버스 1번 리알토 → 페로비아 → 숙소)", "", "", ""]]],
+d8:[[["08:50–09:10", "리알토 다리", "", "", ""], ["09:10–09:25", "이동(리알토-산 마르코 광장, 도보 15분)", "", "", ""]], [["09:30–11:30", "두칼레 궁전 / 탄식의 다리", "사전 예약 필요", "todo", ""], ["11:30–12:00", "이동(도르소두로 지구, 수상버스 10분)", "2안) 카페 플로리안, 산 마르코 광장 근처 점심", "", ""]], [["12:00–13:00", "산타마리아 델라 살루테 성당, 아카데미아 다리", "", "", ""]], [["13:00–13:50", "점심식사(미정)", "Cantine del Vino gia Schiavi(치케티)", "", ""], ["13:50–14:20", "이동(식당-성당, 수상버스 15분)", "", "", ""]], [["14:30–15:30", "산 마르코 대성당(+ 팔라 도로, - 테라스)", "코레르 박물관(2층, 커피, 산 마르코 광장 전망) · 사전 예약 필요", "todo", ""]], [["15:45–16:45", "산 마르코 종탑 일몰(16:25 예상)", "사전 예약 필요", "todo", ""]], [["16:50–17:30", "아쿠아 알타 서점", "", "", ""], ["17:30–18:00", "이동(서점-숙소)", "서점-리알토 도보 10분, 리알토-페로비아 11분", "", ""], ["18:00–19:00", "저녁식사 & 숙소 짐찾기", "", "", ""], ["19:00–19:20", "이동(숙소 → 베네치아 산타루치아역)", "", "", ""]], [["19:48–22:16", "이동(베네치아 → 밀라노)", "고속열차 기준 2시간 30분 정도 소요 · 열차 예약(트랜이탈리아 / 슈퍼이코노미 / 프리미엄, 환불 2일전)", "done", "바우처"], ["22:20–22:40", "이동(밀라노 첸트랄레역 → 숙소)", "도보 3분", "", ""]], [["22:40–23:00", "숙소 체크인", "", "", ""]]],
+d9:[[["07:30–08:00", "이동(첸트랄레역 M3 → Duomo역)", "지하철 10분, 도보 5분", "", ""]], [["08:00–08:45", "스타벅스 리저브 로스터리(아침식사)", "옛 우체국 건물 / 커피·굿즈 구경", "", ""], ["08:45–09:00", "이동(스타벅스 → 두오모 성당)", "", "", ""]], [["09:00–10:50", "밀라노 두오모 성당(내부 + 지붕 테라스)", "사전 예약 필요", "todo", ""], ["10:50–11:20", "이동(갈레리아 비토리오 에마누엘레 2세)", "2안) 브레라(식당) - EATALY 쇼핑 - 숙소/휴식", "", ""]], [["11:20–12:10", "스칼라 광장 / 라 스칼라 극장 박물관", "사전 예약 필요", "todo", ""], ["12:10–12:20", "이동(스칼라 광장-브레라, 도보 10분)", "", "", ""]], [["12:20–12:50", "브레라 골목 산책", "", "", ""], ["12:50–13:40", "점심식사(브레라 지역, 미정)", "", "", ""], ["13:40–13:50", "이동(식당-성, 도보 10분)", "", "", ""]], [["13:50–14:20", "스포르체스코 성 안뜰 + 셈피오네 공원 입구", "성 뒤편 평화의 문 전망", "", ""], ["14:20–14:50", "이동(Lanza역 M2 → 첸트랄레역 → 숙소)", "성문-역 도보 5분, 지하철 10분", "", ""]], [["14:50–15:20", "숙소 짐 찾기 / 휴식", "", "", ""], ["15:20–15:40", "이동(숙소 → 밀라노 첸트랄레역, 도보 5분 이내)", "", "", ""]], [["16:00–17:00", "이동(밀라노 첸트랄레역 → 밀라노공항 T1)", "밀라노 익스프레스 1시간, 버스 1시간 30분 내외 · 정확한 시간 별도 확인 필요", "todo", ""], ["17:05–19:25", "출국심사/보안심사/면세쇼핑/라운지", "면세쇼핑(선물 등) / 프레스티지 라운지", "", ""], ["19:25–19:55", "탑승구이동/탑승", "", "", ""]], [["20:05", "밀라노공항 T1 출발", "비행시간(11시간 40분) · 항공권 예약(대한항공)", "done", "e-티켓"]]]};
 var LBL={done:'완료',todo:'예정',site:'현장'};
+/* 구글맵 길찾기(도보) · 경유지를 순서대로 표시 */
+function mapUrl(stops){return 'https://www.google.com/maps/dir/'+stops.map(function(x){return encodeURIComponent(x)}).join('/')+'/data=!4m2!4m1!3e2'}
+var PIN='<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var strip='<a href="#res">예약현황</a>',html='',ok='',okn=0;
 DAYS.forEach(function(d){
   strip+='<a href="#'+d.id+'" data-date="'+d.date+'">'+d.chip+'</a>';
-  html+='<section class="day" id="'+d.id+'"><h2>'+d.title+'<small>'+esc(d.sub)+'</small></h2>';
+  html+='<section class="day" id="'+d.id+'"><div class="dh"><h2>'+d.title+'<small>'+esc(d.sub)+'</small></h2>';
+  if(d.routes) html+='<div class="rt">'+d.routes.map(function(r){
+    return '<a href="'+mapUrl(r.s)+'" target="_blank" rel="noopener" title="'+esc(r.s.join(' → '))+'">'+PIN+esc(r.c)+' 동선</a>';
+  }).join('')+'</div>';
+  html+='</div>';
   if(d.memo) html+='<div class="box memo"><b>메모</b> · '+esc(d.memo)+'</div>';
   html+='<div class="tbl">'+
     '<div class="row th"><span>시간</span><span>일정</span><span>예약</span></div>';
-  d.rows.forEach(function(r){
-    if(r[2]==='done'){ okn++; ok+='<li><a href="#'+d.id+'"><span class="dt">'+d.chip.split(' ')[0]+'</span><span class="nm">'+esc(r[1])+'</span></a></li>'; }
-    html+='<div class="row"><span class="t">'+r[0]+'</span><span class="w">'+esc(r[1])+
+  d.rows.forEach(function(r,i){
+    if(r[2]==='done' && r[4]!==false){ okn++; ok+='<li><a href="#'+d.id+'"><span class="dt">'+d.chip.split(' ')[0]+'</span><span class="nm">'+esc(r[4]||r[1])+'</span></a></li>'; }
+    var det=(DET[d.id]||[])[i], did=d.id+'-x'+i;
+    html+='<div class="row'+(det?' tg':'')+'"'+(det?' role="button" tabindex="0" aria-expanded="false" aria-controls="'+did+'"':'')+
+      '><span class="t">'+r[0]+'</span><span class="w">'+esc(r[1])+
       (r[3]?'<span class="n">'+esc(r[3])+'</span>':'')+'</span><span class="s">'+
-      (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+'</span></div>';
+      (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+(det?'<span class="cv" aria-hidden="true"></span>':'')+'</span></div>';
+    if(det) html+='<div class="det" id="'+did+'" hidden><div class="dt-in">'+det.map(function(x){
+      return '<div class="xr"><span class="xt">'+esc(x[0])+'</span><span class="xw">'+esc(x[1])+
+        (x[3]?' <i class="b '+x[3]+'">'+LBL[x[3]]+'</i>':'')+
+        (x[2]?'<span class="xn">'+esc(x[2])+'</span>':'')+
+        (x[4]?'<span class="xp">준비물 · '+esc(x[4])+'</span>':'')+'</span></div>';
+    }).join('')+'</div></div>';
   });
   html+='</div>';
   if(d.stay) html+='<div class="box stay"><b>숙소</b> · '+esc(d.stay)+'</div>';
@@ -285,6 +351,17 @@ document.getElementById('strip').innerHTML=strip;
 document.getElementById('days').innerHTML=html;
 document.getElementById('oklist').innerHTML=ok;
 document.getElementById('okn').textContent=okn+'건';
+
+/* 일정 클릭 → 엑셀 세부 일정 토글 */
+function tgl(row){
+  var p=document.getElementById(row.getAttribute('aria-controls')), open=row.getAttribute('aria-expanded')!=='true';
+  row.setAttribute('aria-expanded',open); p.hidden=!open;
+}
+var daysEl=document.getElementById('days');
+daysEl.addEventListener('click',function(e){ var r=e.target.closest('.row.tg'); if(r) tgl(r); });
+daysEl.addEventListener('keydown',function(e){
+  var r=e.target.closest('.row.tg'); if(r && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); tgl(r); }
+});
 
 /* 날짜 칩 줄 수가 바뀌어도 이동 위치가 가려지지 않도록 nav 높이 반영 */
 function setNavH(){document.documentElement.style.setProperty('--navh',document.querySelector('nav').offsetHeight+'px')}
