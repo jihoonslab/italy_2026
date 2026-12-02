@@ -15,6 +15,7 @@
   --memo-bg:#eef3fd; --memo-line:#d3def5;            /* 파스텔 블루 */
   --stay-bg:#fdf0f2; --stay-line:#f1d5db;            /* 파스텔 로즈 */
   --hstay-bg:#fff9dc; --hstay-line:#f2e3a6;          /* 연한 노랑 (상단 숙소) */
+  --ok-bg:#eaf7ef; --ok-line:#c6e7d4;                /* 파스텔 그린 (예약 완료) */
   --done:#2f7d68; --done-bg:#e0f4ee; --todo:#b4533f; --todo-bg:#fde6df; --site:#6e6b84; --site-bg:#efedf6;
   --serif:"Gowun Batang","Nanum Myeongjo",serif;
   --sans:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -22,12 +23,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#16151f; --card:#1e1d2a; --head:#252433; --ink:#eae8f5; --muted:#a4a1b9; --line:#302e40;
   --accent:#b3aef0; --chip-hover:#2d2a45;
-  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526;
+  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526; --ok-bg:#172a21; --ok-line:#2b4a3a;
   --done:#86d6bd; --done-bg:#1b3330; --todo:#f3a593; --todo-bg:#3a2420; --site:#b3b0c8; --site-bg:#2a2938; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#16151f; --card:#1e1d2a; --head:#252433; --ink:#eae8f5; --muted:#a4a1b9; --line:#302e40;
   --accent:#b3aef0; --chip-hover:#2d2a45;
-  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526;
+  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526; --ok-bg:#172a21; --ok-line:#2b4a3a;
   --done:#86d6bd; --done-bg:#1b3330; --todo:#f3a593; --todo-bg:#3a2420; --site:#b3b0c8; --site-bg:#2a2938; color-scheme:dark}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -41,22 +42,25 @@ h1{font-family:var(--serif);font-weight:700;font-size:32px;line-height:1.25;marg
 .meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .meta b{font-size:16px}
 .meta span{color:var(--muted);font-size:13.5px}
-.info{margin-top:12px;font-size:13.5px;color:var(--muted);display:grid;gap:4px}
+.info{font-size:13.5px;color:var(--muted);display:grid;gap:4px}
 .info b{color:var(--ink)}
 .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .info{gap:10px}
 .hbox{border:1px solid;border-radius:10px;padding:12px 14px;color:var(--ink)}
 .hbox.stay{background:var(--hstay-bg);border-color:var(--hstay-line)}
+.hbox.ok{background:var(--ok-bg);border-color:var(--ok-line)}
 .hbox.need{background:var(--todo-bg);border-color:var(--stay-line)}
 .hb-t{font-weight:700;font-size:14px;margin-bottom:8px}
 .hb-t span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
 .hlist{list-style:none;margin:0;padding:0;display:grid;gap:5px}
 .hbox.stay .hlist li{display:grid;grid-template-columns:98px minmax(0,1fr) auto;gap:10px;align-items:baseline}
-.hbox.need .hlist{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:5px 16px}
+.hbox.need .hlist,.hbox.ok .hlist{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:5px 16px}
 .hlist a{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;color:var(--ink);text-decoration:none;border-radius:4px}
 .hlist a:hover .nm{color:var(--todo);text-decoration:underline}
+.hbox.ok .hlist a:hover .nm{color:var(--done)}
 .hlist .dt{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
 .hbox.need .dt{color:var(--todo)}
+.hbox.ok .dt{color:var(--done)}
 .hlist .nm{min-width:0}
 .hlist .nt{color:var(--muted);font-size:12.5px}
 
@@ -77,8 +81,8 @@ nav a.on:hover{background:var(--accent);color:var(--bg)}
 nav a.now{border-color:var(--accent);color:var(--accent)}
 
 section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--navh,76px) + 12px);display:grid;gap:10px}
-.day h2{font-family:var(--serif);font-weight:400;color:var(--accent);font-size:24px;margin:0}
-.day h2 small{font-family:var(--sans);font-size:14px;color:var(--muted);margin-left:6px}
+.day h2{font-family:var(--serif);font-weight:700;color:var(--accent);font-size:24px;margin:0}
+.day h2 small{font-family:var(--sans);font-weight:400;font-size:14px;color:var(--muted);margin-left:6px}
 
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
@@ -108,6 +112,11 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <div class="range">2026.12.06 (일) – 12.14 (월)</div>
   <h1>2026년 겨울, 이탈리아 여행</h1>
   <div class="meta"><b>밀라노 · 피렌체 · 로마 · 베네치아 · 8박 9일</b><span>현지 시간 CET</span></div>
+</header>
+
+<nav aria-label="날짜 이동"><div class="strip" id="strip"></div></nav>
+<main>
+<section class="day res" id="res" aria-label="예약 현황">
   <div class="info">
     <div class="hbox stay">
       <div class="hb-t">숙소 <span>체크인 ~ 체크아웃</span></div>
@@ -119,6 +128,10 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
         <li><span class="dt">12/12 ~ 12/13</span><span class="nm">U-비저너리 베네치아</span><span class="nt">1박</span></li>
         <li><span class="dt">12/13 ~ 12/14</span><span class="nm">글램 호텔 밀라노</span><span class="nt">1박</span></li>
       </ul>
+    </div>
+    <div class="hbox ok">
+      <div class="hb-t">예약 완료 <span id="okn"></span></div>
+      <ul class="hlist" id="oklist"></ul>
     </div>
     <div class="hbox need">
       <div class="hb-t">예약 필요 <span>9건</span></div>
@@ -136,10 +149,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
     </div>
     <div class="legend"><span><i class="b done">완료</i> 예약 완료</span><span><i class="b todo">예정</i> 사전 예약 필요</span><span><i class="b site">현장</i> 당일 구매</span></div>
   </div>
-</header>
-
-<nav aria-label="날짜 이동"><div class="strip" id="strip"></div></nav>
-<main id="days"></main>
+</section>
+<div id="days"></div>
+</main>
 
 <footer>202612_이탈리아_20261202_GPT.xlsx 일정표 시트 기준</footer>
 </div>
@@ -252,7 +264,7 @@ var DAYS=[
 ];
 var LBL={done:'완료',todo:'예정',site:'현장'};
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var strip='',html='';
+var strip='<a href="#res">예약현황</a>',html='',ok='',okn=0;
 DAYS.forEach(function(d){
   strip+='<a href="#'+d.id+'" data-date="'+d.date+'">'+d.chip+'</a>';
   html+='<section class="day" id="'+d.id+'"><h2>'+d.title+'<small>'+esc(d.sub)+'</small></h2>';
@@ -260,6 +272,7 @@ DAYS.forEach(function(d){
   html+='<div class="tbl">'+
     '<div class="row th"><span>시간</span><span>일정</span><span>예약</span></div>';
   d.rows.forEach(function(r){
+    if(r[2]==='done'){ okn++; ok+='<li><a href="#'+d.id+'"><span class="dt">'+d.chip.split(' ')[0]+'</span><span class="nm">'+esc(r[1])+'</span></a></li>'; }
     html+='<div class="row"><span class="t">'+r[0]+'</span><span class="w">'+esc(r[1])+
       (r[3]?'<span class="n">'+esc(r[3])+'</span>':'')+'</span><span class="s">'+
       (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+'</span></div>';
@@ -270,6 +283,8 @@ DAYS.forEach(function(d){
 });
 document.getElementById('strip').innerHTML=strip;
 document.getElementById('days').innerHTML=html;
+document.getElementById('oklist').innerHTML=ok;
+document.getElementById('okn').textContent=okn+'건';
 
 /* 날짜 칩 줄 수가 바뀌어도 이동 위치가 가려지지 않도록 nav 높이 반영 */
 function setNavH(){document.documentElement.style.setProperty('--navh',document.querySelector('nav').offsetHeight+'px')}
