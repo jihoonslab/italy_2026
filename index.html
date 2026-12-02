@@ -361,9 +361,21 @@ document.getElementById('oklist').innerHTML=ok;
 document.getElementById('okn').textContent=okn+'건';
 
 /* 일정 클릭 → 엑셀 세부 일정 토글 */
+function setOpen(row,open){
+  row.setAttribute('aria-expanded',open); document.getElementById(row.getAttribute('aria-controls')).hidden=!open;
+}
 function tgl(row){
-  var p=document.getElementById(row.getAttribute('aria-controls')), open=row.getAttribute('aria-expanded')!=='true';
-  row.setAttribute('aria-expanded',open); p.hidden=!open;
+  var open=row.getAttribute('aria-expanded')!=='true', sec=row.closest('section.day');
+  if(open){
+    /* 다른 날짜에서 열려 있던 세부 일정은 모두 닫기 (같은 날짜는 유지) · 위쪽이 접혀도 클릭한 행 위치 고정 */
+    var top=row.getBoundingClientRect().top;
+    [].forEach.call(document.querySelectorAll('.row.tg[aria-expanded="true"]'),function(r){
+      if(r.closest('section.day')!==sec) setOpen(r,false);
+    });
+    var dy=row.getBoundingClientRect().top-top;
+    if(dy) window.scrollBy({top:dy,behavior:'instant'});
+  }
+  setOpen(row,open);
 }
 var daysEl=document.getElementById('days');
 daysEl.addEventListener('click',function(e){ var r=e.target.closest('.row.tg'); if(r) tgl(r); });
