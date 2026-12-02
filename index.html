@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /* Layout: 여행 헤더 → 날짜 칩 → 날짜별 [제목 · 일정표(시간/일정+비고/예약) · 숙소 박스 · 메모 박스] */
+@font-face{font-family:'GMarketSans';src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');font-weight:300;font-display:swap}
 :root{
   --bg:#fbfaff; --card:#ffffff; --head:#f4f2fb; --ink:#25233a; --muted:#6e6b84; --line:#e6e3f1;
   --accent:#5b56a6;                                  /* 라벤더 잉크 */
@@ -81,7 +82,8 @@ nav a.on:hover{background:var(--accent);color:var(--bg)}
 nav a.now{border-color:var(--accent);color:var(--accent)}
 
 section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) + var(--navh,76px) + 12px);display:grid;gap:10px}
-.day h2{font-family:var(--serif);font-weight:700;color:var(--accent);font-size:24px;margin:0}
+/* 날짜 제목: G마켓 산스 Light */
+.day h2{font-family:'GMarketSans',var(--serif);font-weight:300;color:var(--accent);font-size:24px;margin:0}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap}
 .rt{display:flex;gap:6px;flex-wrap:wrap}
 .rt a{display:inline-flex;align-items:center;gap:4px;text-decoration:none;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500;white-space:nowrap;transition:background-color .18s,color .18s}
