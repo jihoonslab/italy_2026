@@ -1,15 +1,20 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2026년 겨울, 이탈리아 여행</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
-/* Layout: 여행 헤더 → 날짜 칩 → 날짜별 [제목 · 일정표(시간/일정/예약/비고) · 숙소 박스 · 메모 박스] */
+/* Layout: 여행 헤더 → 날짜 칩 → 날짜별 [제목 · 일정표(시간/일정+비고/예약) · 숙소 박스 · 메모 박스] */
 :root{
   --bg:#fbfaff; --card:#ffffff; --head:#f4f2fb; --ink:#25233a; --muted:#6e6b84; --line:#e6e3f1;
   --accent:#5b56a6;                                  /* 라벤더 잉크 */
   --chip-hover:#ece9fb;
   --memo-bg:#eef3fd; --memo-line:#d3def5;            /* 파스텔 블루 */
   --stay-bg:#fdf0f2; --stay-line:#f1d5db;            /* 파스텔 로즈 */
+  --hstay-bg:#fff9dc; --hstay-line:#f2e3a6;          /* 연한 노랑 (상단 숙소) */
   --done:#2f7d68; --done-bg:#e0f4ee; --todo:#b4533f; --todo-bg:#fde6df; --site:#6e6b84; --site-bg:#efedf6;
   --serif:"Gowun Batang","Nanum Myeongjo",serif;
   --sans:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
@@ -17,15 +22,16 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#16151f; --card:#1e1d2a; --head:#252433; --ink:#eae8f5; --muted:#a4a1b9; --line:#302e40;
   --accent:#b3aef0; --chip-hover:#2d2a45;
-  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139;
+  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526;
   --done:#86d6bd; --done-bg:#1b3330; --todo:#f3a593; --todo-bg:#3a2420; --site:#b3b0c8; --site-bg:#2a2938; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#16151f; --card:#1e1d2a; --head:#252433; --ink:#eae8f5; --muted:#a4a1b9; --line:#302e40;
   --accent:#b3aef0; --chip-hover:#2d2a45;
-  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139;
+  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526;
   --done:#86d6bd; --done-bg:#1b3330; --todo:#f3a593; --todo-bg:#3a2420; --site:#b3b0c8; --site-bg:#2a2938; color-scheme:dark}
 
-body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 .wrap{max-width:760px;margin:0 auto}
 
@@ -40,7 +46,7 @@ h1{font-family:var(--serif);font-weight:700;font-size:32px;line-height:1.25;marg
 .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .info{gap:10px}
 .hbox{border:1px solid;border-radius:10px;padding:12px 14px;color:var(--ink)}
-.hbox.stay{background:var(--stay-bg);border-color:var(--stay-line)}
+.hbox.stay{background:var(--hstay-bg);border-color:var(--hstay-line)}
 .hbox.need{background:var(--todo-bg);border-color:var(--stay-line)}
 .hb-t{font-weight:700;font-size:14px;margin-bottom:8px}
 .hb-t span{font-weight:400;color:var(--muted);font-size:12.5px;margin-left:6px}
@@ -75,16 +81,14 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .day h2 small{font-family:var(--sans);font-size:14px;color:var(--muted);margin-left:6px}
 
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.row{display:grid;grid-template-columns:52px minmax(0,1.1fr) 44px minmax(0,1.3fr);gap:12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
 .row.th{background:var(--head);border-top:0;font-size:12px;color:var(--muted);padding-block:9px}
 .row .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
 .row .w{min-width:0;font-weight:700}
 .row .s{padding-top:1px}
-.row .n{min-width:0;color:var(--muted);font-size:13px}
+.row .n{display:block;margin-top:3px;font-weight:400;color:var(--muted);font-size:13px;line-height:1.45}
 @media (max-width:600px){
-  .row{grid-template-columns:46px minmax(0,1fr) auto;gap:2px 10px;padding-inline:12px}
-  .row .n{grid-column:2 / 4;font-size:12.5px}
-  .row.th .n{display:none}
+  .row{grid-template-columns:46px minmax(0,1fr) auto;gap:10px;padding-inline:12px}
 }
 
 .box{border-radius:8px;padding:11px 14px;font-size:13.5px;border:1px solid}
@@ -254,10 +258,11 @@ DAYS.forEach(function(d){
   html+='<section class="day" id="'+d.id+'"><h2>'+d.title+'<small>'+esc(d.sub)+'</small></h2>';
   if(d.memo) html+='<div class="box memo"><b>메모</b> · '+esc(d.memo)+'</div>';
   html+='<div class="tbl">'+
-    '<div class="row th"><span>시간</span><span>일정</span><span>예약</span><span class="n">비고</span></div>';
+    '<div class="row th"><span>시간</span><span>일정</span><span>예약</span></div>';
   d.rows.forEach(function(r){
-    html+='<div class="row"><span class="t">'+r[0]+'</span><span class="w">'+esc(r[1])+'</span><span class="s">'+
-      (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+'</span><span class="n">'+esc(r[3])+'</span></div>';
+    html+='<div class="row"><span class="t">'+r[0]+'</span><span class="w">'+esc(r[1])+
+      (r[3]?'<span class="n">'+esc(r[3])+'</span>':'')+'</span><span class="s">'+
+      (r[2]?'<i class="b '+r[2]+'">'+LBL[r[2]]+'</i>':'')+'</span></div>';
   });
   html+='</div>';
   if(d.stay) html+='<div class="box stay"><b>숙소</b> · '+esc(d.stay)+'</div>';
