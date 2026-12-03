@@ -1,3 +1,5 @@
+/** @OnlyCurrentDoc  — 이 스크립트가 붙은 스프레드시트 하나에만 접근 권한 요청 */
+
 /**
  * 여행준비물 동기화 서버 (Google Apps Script 웹 앱)
  *
