@@ -55,6 +55,21 @@ function doPost(e) {
     if (EDIT_KEY === 'CHANGE_ME') return out_({ ok: false, error: 'setkey' });
     if (b.key !== EDIT_KEY) return out_({ ok: false, error: 'auth' });
     const s = sheet_();
+    if (b.op === 'batch') {           // 여러 변경을 한 번에 (동기화 버튼)
+      for (const o of b.ops || []) { const err = apply_(s, o); if (err) return out_({ ok: false, error: err }); }
+    } else {
+      const err = apply_(s, b); if (err) return out_({ ok: false, error: err });
+    }
+    return out_({ ok: true, items: read_(s) });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* 변경 1건 적용 · 문제 있으면 오류 문자열 반환 */
+function apply_(s, b) {
     let r, v;
     switch (b.op) {
       case 'ping': break;
@@ -90,12 +105,7 @@ function doPost(e) {
         if (s.getLastRow() > 1) s.getRange(2, 5, s.getLastRow() - 1, 2).clearContent();
         break;
       default:
-        return out_({ ok: false, error: 'op' });
+        return 'op';
     }
-    return out_({ ok: true, items: read_(s) });
-  } catch (err) {
-    return out_({ ok: false, error: String(err) });
-  } finally {
-    lock.releaseLock();
-  }
+    return '';
 }
