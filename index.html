@@ -72,12 +72,17 @@ h1{font-family:var(--serif);font-weight:700;font-size:32px;line-height:1.25;marg
 .b.site{color:var(--site);background:var(--site-bg);font-weight:500}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin-top:18px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:12px}
+/* 상단 고정 바: 메뉴(여행준비물/일정표) + 현재 메뉴의 칩 줄 */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin-top:18px;border-bottom:1px solid var(--line);padding-block:10px 12px}
+nav{margin-top:10px}
 nav .strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,64px),1fr));gap:8px 6px;padding-block:3px}
+nav .strip.fx{display:flex;flex-wrap:wrap}
+nav .strip.fx a{padding-inline:12px}
 nav a{min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 4px;font-size:clamp(12px,3.2vw,13.5px);font-weight:500;font-variant-numeric:tabular-nums;
   transition:background-color .18s,color .18s,border-color .18s,transform .18s,box-shadow .18s}
 nav a:hover,nav a:focus-visible{background:var(--chip-hover);color:var(--accent);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 3px 8px rgba(91,86,166,.15)}
 nav a:active{transform:translateY(0)}
+nav a.full{color:var(--done);border-color:var(--ok-line);background:var(--done-bg)}
 nav a.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 nav a.on:hover{background:var(--accent);color:var(--bg)}
 nav a.now{border-color:var(--accent);color:var(--accent)}
@@ -131,14 +136,14 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .memo{background:var(--memo-bg);border-color:var(--memo-line)}
 
 /* 상단 메뉴 (체크리스트 / 일정표) */
-.menu{display:flex;gap:4px;padding:4px;margin-top:max(14px,env(safe-area-inset-top,0px));background:var(--head);border:1px solid var(--line);border-radius:12px}
+.menu{display:flex;gap:4px;padding:4px;background:var(--head);border:1px solid var(--line);border-radius:12px}
 .menu button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px;padding:9px 0;border-radius:9px;cursor:pointer;transition:background-color .18s,color .18s}
 .menu button:hover{color:var(--accent)}
 .menu button[aria-selected="true"]{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(37,35,58,.12)}
 .menu button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* 체크리스트 */
-.ck-top{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap;margin-top:22px}
+.ck-top{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}
 .prog{flex:1;min-width:200px}
 .prog .lb{font-size:13.5px;color:var(--muted);margin-bottom:6px;font-variant-numeric:tabular-nums}
 .prog .lb b{color:var(--ink);font-size:16px}
@@ -147,18 +152,13 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .tools{display:flex;gap:6px}
 .tools button{appearance:none;font:inherit;font-size:13px;font-weight:500;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .tools button:hover,.tools button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
-.ck-legend{margin-top:10px;font-size:12.5px;color:var(--muted)}
-.cl{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cl-th,.grp{display:grid;grid-template-columns:84px minmax(0,1fr);column-gap:12px;padding-left:14px}
-.cl-th{background:var(--head);font-size:12px;color:var(--muted);padding-block:9px;padding-right:14px}
-.cl-th>div,.ci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) 36px;gap:12px;align-items:center}
-.cl-th>div span:last-child{text-align:center}
-.grp{border-top:1px solid var(--line)}
-.cat{padding:10px 0;font-weight:700;color:var(--accent);font-size:13.5px;line-height:1.35}
-.cat small{display:block;margin-top:2px;font-weight:400;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
-.grp.full .cat small{color:var(--done)}
-.ci{padding:7px 14px 7px 0;border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ci.first{border-top:0}
+.ck-legend{font-size:12.5px;color:var(--muted)}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cl-th,.ci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) 36px;gap:12px;align-items:center;padding:7px 14px}
+.cl-th{background:var(--head);font-size:12px;color:var(--muted);padding-block:9px}
+.cl-th span:last-child{text-align:center}
+.day.full h2 small{color:var(--done)}
+.ci{border-top:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ci .it{min-width:0;font-weight:500}
 .ci .nt{min-width:0;color:var(--muted);font-size:12.5px;line-height:1.4}
 .ci.o .it{color:var(--done)}
@@ -170,10 +170,7 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .ck.x{background:var(--todo-bg);border-color:var(--todo);color:var(--todo)}
 .ck:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:600px){
-  .cl-th,.grp{grid-template-columns:62px minmax(0,1fr);column-gap:8px;padding-left:12px}
-  .cl-th>div,.ci{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 32px;gap:8px}
-  .ci{padding-right:10px}.cl-th{padding-right:10px}
-  .cat{font-size:13px}
+  .cl-th,.ci{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 32px;gap:8px;padding-inline:12px 10px}
 }
 
 footer{margin-top:32px;font-size:12px;color:var(--muted)}
@@ -184,31 +181,34 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 
 <div class="wrap">
-<div class="menu" role="tablist" aria-label="메뉴">
-  <button role="tab" id="tab-check" aria-controls="pg-check" aria-selected="true">체크리스트</button>
-  <button role="tab" id="tab-sched" aria-controls="pg-sched" aria-selected="false" tabindex="-1">일정표</button>
-</div>
 <header>
   <div class="range">2026.12.06 (일) – 12.14 (월)</div>
   <h1>2026년 겨울, 이탈리아 여행</h1>
   <div class="meta"><b>밀라노 · 피렌체 · 로마 · 베네치아 · 8박 9일</b><span>현지 시간 CET</span></div>
 </header>
 
+<div class="topbar" id="topbar">
+  <div class="menu" role="tablist" aria-label="메뉴">
+    <button role="tab" id="tab-check" aria-controls="pg-check" aria-selected="true">여행준비물</button>
+    <button role="tab" id="tab-sched" aria-controls="pg-sched" aria-selected="false" tabindex="-1">일정표</button>
+  </div>
+  <nav id="nav-check" aria-label="분류 이동"><div class="strip fx" id="ckstrip"></div></nav>
+  <nav id="nav-sched" aria-label="날짜 이동" hidden><div class="strip" id="strip"></div></nav>
+</div>
+
 <div id="pg-check" role="tabpanel" aria-labelledby="tab-check">
-  <div class="ck-top">
-    <div class="prog"><div class="lb" id="ckl"></div><div class="bar"><i id="ckb"></i></div></div>
-    <div class="tools"><button type="button" id="ck-left" aria-pressed="false">남은 것만</button><button type="button" id="ck-reset">초기화</button></div>
-  </div>
-  <div class="ck-legend">체크 칸을 누를 때마다 빈칸 → ✓ 챙김 → ✕ 제외 순으로 바뀝니다. 이 기기 브라우저에 저장됩니다.</div>
-  <div class="cl">
-    <div class="cl-th"><span>분류</span><div><span>품목</span><span>비고</span><span>체크</span></div></div>
-    <div id="cl"></div>
-  </div>
+  <section class="day" id="ck-sum" aria-label="준비 현황">
+    <div class="ck-top">
+      <div class="prog"><div class="lb" id="ckl"></div><div class="bar"><i id="ckb"></i></div></div>
+      <div class="tools"><button type="button" id="ck-left" aria-pressed="false">남은 것만</button><button type="button" id="ck-reset">초기화</button></div>
+    </div>
+    <div class="ck-legend">체크 칸을 누를 때마다 빈칸 → ✓ 챙김 → ✕ 제외 순으로 바뀝니다. 이 기기 브라우저에 저장됩니다.</div>
+  </section>
+  <div id="cl"></div>
   <footer>여행체크리스트_20261203_GPT.xlsx 기준</footer>
 </div>
 
 <div id="pg-sched" role="tabpanel" aria-labelledby="tab-sched" hidden>
-<nav aria-label="날짜 이동"><div class="strip" id="strip"></div></nav>
 <main>
 <section class="day res" id="res" aria-label="예약 현황">
   <div class="info">
@@ -448,22 +448,25 @@ daysEl.addEventListener('keydown',function(e){
   var r=e.target.closest('.row.tg'); if(r && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); tgl(r); }
 });
 
-/* 날짜 칩 줄 수가 바뀌어도 이동 위치가 가려지지 않도록 nav 높이 반영 */
-function setNavH(){document.documentElement.style.setProperty('--navh',document.querySelector('nav').offsetHeight+'px')}
-setNavH(); window.addEventListener('resize',setNavH);
+/* 상단 고정 바(메뉴 + 칩) 높이가 바뀌어도 이동 위치가 가려지지 않도록 반영 */
+var topbar=document.getElementById('topbar');
+function setNavH(){document.documentElement.style.setProperty('--navh',topbar.offsetHeight+'px')}
+window.addEventListener('resize',setNavH);
 
-/* 보고 있는 날짜의 칩 활성화 */
-var chips=[].slice.call(document.querySelectorAll('nav a')), secs=[].slice.call(document.querySelectorAll('section.day')), ticking=false;
+/* 현재 메뉴에서 보고 있는 구역(날짜·분류)의 칩 활성화 */
+var ticking=false;
 function spy(){
   ticking=false;
-  var line=document.querySelector('nav').getBoundingClientRect().bottom+40, cur=secs[0];
+  var nav=topbar.querySelector('nav:not([hidden])'), pg=document.querySelector('[role=tabpanel]:not([hidden])');
+  if(!nav||!pg) return;
+  var secs=[].filter.call(pg.querySelectorAll('section.day'),function(x){return !x.hidden}); if(!secs.length) return;
+  var line=topbar.getBoundingClientRect().bottom+40, cur=secs[0];
   secs.forEach(function(s){ if(s.getBoundingClientRect().top<=line) cur=s; });
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-2) cur=secs[secs.length-1];
-  chips.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+cur.id); });
+  [].forEach.call(nav.querySelectorAll('a'),function(a){ a.classList.toggle('on', a.getAttribute('href')==='#'+cur.id); });
 }
 window.addEventListener('scroll',function(){ if(!ticking){ ticking=true; requestAnimationFrame(spy); } },{passive:true});
 window.addEventListener('resize',spy);
-spy();
 
 /* ===== 체크리스트 (여행체크리스트_20261203_GPT.xlsx) · [분류, [[품목, 비고, 초기체크('x'=제외)]...]] ===== */
 var CL=[
@@ -488,22 +491,24 @@ var ICON={o:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L1
           x:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
 var CK_LBL={'':'미체크',o:'챙김',x:'제외'};
 /* 키: 분류|품목|같은 이름 순번 → 품목 순서가 바뀌어도 체크 상태 유지 */
-var ckItems=[], clHtml='';
+var clHtml='', ckStrip='<a href="#ck-sum">준비현황</a>';
 CL.forEach(function(g,gi){
   var seen={};
-  clHtml+='<div class="grp" data-g="'+gi+'"><div class="cat">'+esc(g[0])+'<small></small></div><div class="items">';
+  ckStrip+='<a href="#ck'+gi+'">'+esc(g[0])+'</a>';
+  clHtml+='<section class="day grp" id="ck'+gi+'" data-g="'+gi+'"><div class="dh"><h2>'+esc(g[0])+'<small></small></h2></div>'+
+    '<div class="cl"><div class="cl-th"><span>품목</span><span>비고</span><span>체크</span></div>';
   g[1].forEach(function(it){
     seen[it[0]]=(seen[it[0]]||0)+1;
     var k=g[0]+'|'+it[0]+'|'+seen[it[0]];
     if(!(k in ckState) && it[2]) ckState[k]=it[2];
-    ckItems.push({k:k,g:gi});
     clHtml+='<div class="ci" data-k="'+esc(k)+'"><span class="it">'+esc(it[0])+'</span><span class="nt">'+esc(it[1]||'')+'</span>'+
       '<button type="button" class="ck"></button></div>';
   });
-  clHtml+='</div></div>';
+  clHtml+='</div></section>';
 });
 var clEl=document.getElementById('cl');
 clEl.innerHTML=clHtml;
+document.getElementById('ckstrip').innerHTML=ckStrip;
 function ckRender(){
   var tot=0,on=0,ex=0,gs={};
   [].forEach.call(clEl.querySelectorAll('.ci'),function(row){
@@ -518,10 +523,12 @@ function ckRender(){
     var G=gs[grp.getAttribute('data-g')], need=G.t-G.x;
     grp.querySelector('small').textContent=G.o+' / '+need;
     grp.classList.toggle('full',G.o===need);
-    var vis=[].filter.call(grp.querySelectorAll('.ci'),function(r){return !r.hidden});
-    vis.forEach(function(r,i){ r.classList.toggle('first',i===0); });
-    grp.hidden=!vis.length;
+    var hide=![].some.call(grp.querySelectorAll('.ci'),function(r){return !r.hidden});
+    grp.hidden=hide;
+    var chip=document.querySelector('#ckstrip a[href="#'+grp.id+'"]');
+    chip.hidden=hide; chip.classList.toggle('full',G.o===need);
   });
+  spy();
   var need=tot-ex;
   document.getElementById('ckl').innerHTML='챙김 <b>'+on+'</b> / '+need+(ex?' · 제외 '+ex:'')+' · 남음 '+(need-on);
   document.getElementById('ckb').style.width=(need?on/need*100:0)+'%';
@@ -542,32 +549,38 @@ document.getElementById('ck-reset').addEventListener('click',function(){
 });
 ckRender();
 
-/* ===== 상단 메뉴 (체크리스트 / 일정표) ===== */
+/* ===== 상단 메뉴 (여행준비물 / 일정표) ===== */
 var TAB_KEY='italy2026-tab', tabs=[].slice.call(document.querySelectorAll('.menu [role=tab]'));
 function showTab(id,focus){
   tabs.forEach(function(t){
     var on=t.id===id; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1;
     document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+    document.getElementById(t.id==='tab-check'?'nav-check':'nav-sched').hidden=!on;
     if(on && focus) t.focus();
   });
   try{ localStorage.setItem(TAB_KEY,id); }catch(e){}
-  if(id==='tab-sched'){ setNavH(); spy(); }
+  setNavH(); spy();
 }
 tabs.forEach(function(t,i){
-  t.addEventListener('click',function(){ showTab(t.id); window.scrollTo(0,0); });
+  /* 메뉴 전환 시 메뉴 바가 상단에 붙어 있으면 그 위치(첫 구역)로, 아니면 그대로 */
+  t.addEventListener('click',function(){
+    var stuck=topbar.getBoundingClientRect().top<=1; showTab(t.id);
+    if(stuck) window.scrollTo({top:topbar.offsetTop-parseFloat(getComputedStyle(topbar).top||0),behavior:'instant'});
+  });
   t.addEventListener('keydown',function(e){
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ e.preventDefault(); showTab(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length].id,true); }
   });
 });
-/* 일정표 칩 링크(#d1 등)로 들어오면 일정표, 아니면 마지막으로 본 메뉴, 여행 기간 중에는 일정표 */
+/* 칩 링크(#d1, #ck3 등)로 들어오면 해당 메뉴, 아니면 마지막으로 본 메뉴, 여행 기간 중에는 일정표 */
 (function(){
   var d=new Date(), p=function(n){return (n<10?'0':'')+n};
   var today=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
-  var a=document.querySelector('nav a[data-date="'+today+'"]'), saved=null;
+  var a=document.querySelector('#strip a[data-date="'+today+'"]'), saved=null;
   try{ saved=localStorage.getItem(TAB_KEY); }catch(e){}
-  var h=location.hash.slice(1), toSched=(h && document.getElementById(h) && document.getElementById('pg-sched').contains(document.getElementById(h)));
-  var id=toSched?'tab-sched':(/^tab-(check|sched)$/.test(saved)?saved:(a?'tab-sched':'tab-check'));
+  var h=location.hash.slice(1), el=h&&document.getElementById(h), pg=el&&el.closest('[role=tabpanel]');
+  var id=pg?pg.getAttribute('aria-labelledby'):(/^tab-(check|sched)$/.test(saved)?saved:(a?'tab-sched':'tab-check'));
   showTab(id);
-  if(a){a.classList.add('now'); if(id==='tab-sched' && !toSched){ var s=document.querySelector(a.getAttribute('href')); if(s) s.scrollIntoView(); }}
+  if(pg) el.scrollIntoView();
+  if(a){a.classList.add('now'); if(id==='tab-sched' && !pg){ var s=document.querySelector(a.getAttribute('href')); if(s) s.scrollIntoView(); }}
 })();
 </script>
