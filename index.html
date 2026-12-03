@@ -169,21 +169,14 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .tools .me button{border-color:transparent;background:transparent;padding:3px 10px}
 .tools .me button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 .me.need{border-color:var(--todo);box-shadow:0 0 0 3px var(--todo-bg)}
-.cl-th .mine,.dl .mine{color:var(--accent);font-weight:700}
+.cl-th .mine{color:var(--accent);font-weight:700}
 /* 비고 태그 박스 (면세점 구매 · 대한항공) */
 .hbox.tagbox{background:var(--tb-bg);border-color:var(--tb-line)}
 .hbox.tagbox .hb-t{color:var(--tb-ink);margin-bottom:4px}
 .tagbox.duty{--tb-bg:var(--duty-bg);--tb-line:var(--duty-line);--tb-ink:var(--sync-ink)}
 .tagbox.ke{--tb-bg:var(--ke-bg);--tb-line:var(--ke-line);--tb-ink:var(--ke-ink)}
-.dl .dr{display:grid;grid-template-columns:minmax(0,1fr) 34px 34px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--tb-line)}
-.dl .dr:first-child{border-top:0}
-.dl .dr.th{padding-block:0 4px;font-size:12px;color:var(--muted);border-top:0}
-.dl .dr.th span:nth-child(n+2){text-align:center}
-.dl .nm{min-width:0;font-weight:500}
-.dl .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
-.dl .dr.o .nm{color:var(--done)}
-.dl .dr.x .nm{color:var(--muted);text-decoration:line-through}
-@media (max-width:600px){.dl .dr{grid-template-columns:minmax(0,1fr) 30px 30px;gap:6px}}
+.dl{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.dl li{background:var(--card);border:1px solid var(--tb-line);border-radius:999px;padding:3px 11px;font-size:13.5px}
 .ck.ro{opacity:.45;cursor:not-allowed}
 .ck.ro:hover{border-color:var(--line)}
 .ck-legend{font-size:12.5px;color:var(--muted)}
@@ -260,11 +253,11 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <section class="day" id="ck-sum" aria-label="준비 현황">
     <div class="hbox tagbox duty" id="tb-duty" hidden>
       <div class="hb-t">면세점 구매 <span></span></div>
-      <div class="dl"></div>
+      <ul class="dl"></ul>
     </div>
     <div class="hbox tagbox ke" id="tb-ke" hidden>
       <div class="hb-t">대한항공 <span></span></div>
-      <div class="dl"></div>
+      <ul class="dl"></ul>
     </div>
     <div class="ck-top">
       <div class="prog"><div class="lb" id="ckl"></div><div class="bar"><i id="ckb"></i></div></div>
@@ -767,25 +760,19 @@ function ckBtns(t,fp){
     return '<button type="button" class="ck'+(s?' '+s:'')+(ro?' ro':'')+'" data-id="'+id+'" data-who="'+w[0]+'" data-f="'+fp+w[0]+id+'"'+(ro?' aria-disabled="true" tabindex="-1"':'')+' aria-label="'+esc(t.i)+' '+w[1]+' · '+CK_LBL[s]+'">'+(ICON[s]||'')+'</button>';
   }).join('');
 }
-/* 비고 태그 박스: 비고에 해당 문구가 있는 품목을 준비현황 위 박스에 모아 표시 (fp: 포커스 복원용 접두어) */
-var TAGBOX=[{id:'tb-duty',re:/면세점\s*구매/,fp:'d'},{id:'tb-ke',re:/대한항공/,fp:'k'}];
-function tagNote(t,re){ return (t.n||'').replace(new RegExp('\\s*[/·,]?\\s*'+re.source+'\\s*[/·,]?\\s*'),' ').trim(); }
+/* 비고 태그 박스: 비고에 해당 문구가 있는 품목의 이름만 준비현황 위 박스에 나열 */
+var TAGBOX=[{id:'tb-duty',re:/면세점\s*구매/},{id:'tb-ke',re:/대한항공/}];
 function renderTagBoxes(){
   TAGBOX.forEach(function(b){
     var list=items.filter(function(t){ return b.re.test(t.n||''); }), box=document.getElementById(b.id);
     box.hidden=!list.length; if(!list.length) return;
-    var done=list.filter(function(t){ return t.h&&t.m; }).length;
-    box.querySelector('.hb-t span').textContent=list.length+'개'+(done?' · 완료 '+done:'');
-    box.querySelector('.dl').innerHTML='<div class="dr th"><span></span>'+WHO.map(function(w){ return '<span'+(w[0]===me?' class="mine"':'')+'>'+w[1]+'</span>'; }).join('')+'</div>'+
-      list.map(function(t){ var nt=tagNote(t,b.re);
-        return '<div class="dr'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'"><span class="nm">'+esc(t.i)+'<small>'+esc(t.c)+(nt?' · '+esc(nt):'')+'</small></span>'+ckBtns(t,b.fp)+'</div>';
-      }).join('');
+    box.querySelector('.hb-t span').textContent=list.length+'개';
+    box.querySelector('.dl').innerHTML=list.map(function(t){ return '<li>'+esc(t.i)+'</li>'; }).join('');
   });
 }
 function lastIdOf(c){ var id=null; items.forEach(function(t){ if(t.c===c) id=t.id; }); return id; }
 
 /* 체크는 체크 칸, 수정은 연필 버튼을 누를 때만 */
-TAGBOX.forEach(function(b){ document.getElementById(b.id).addEventListener('click',ckClick); });
 clEl.addEventListener('click',ckClick);
 function ckClick(e){
   var b=e.target.closest('.ck');
