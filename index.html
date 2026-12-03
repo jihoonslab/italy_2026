@@ -3,6 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2026년 겨울, 이탈리아 여행</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="이탈리아 2026">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
@@ -227,6 +231,17 @@ dialog input:focus{outline:2px solid var(--accent);outline-offset:0;border-color
 }
 
 footer{margin-top:32px;font-size:12px;color:var(--muted)}
+
+/* 당겨서 새로고침 (홈 화면 앱에서만) */
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:20;display:flex;align-items:center;gap:6px;
+  padding:6px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 3px 10px rgba(37,35,58,.12);
+  font-size:13px;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(-50%,-60px)}
+.ptr i{font-style:normal;display:inline-block;transition:transform .2s}
+.ptr.ready{color:var(--accent);border-color:var(--accent)}
+.ptr.ready i{transform:rotate(180deg)}
+.ptr.back{transition:transform .2s,opacity .2s}
+.ptr.go i{animation:ptr-spin .8s linear infinite}
+@keyframes ptr-spin{to{transform:rotate(360deg)}}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){nav a{transition:none}nav a:hover{transform:none}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
@@ -878,5 +893,36 @@ tabs.forEach(function(t,i){
   showTab(id);
   if(pg) el.scrollIntoView();
   if(a){a.classList.add('now'); if(id==='tab-sched' && !pg){ var s=document.querySelector(a.getAttribute('href')); if(s) s.scrollIntoView(); }}
+})();
+
+/* ===== 당겨서 새로고침: 홈 화면에 추가한 앱(standalone)에는 사파리의 새로고침이 없어서 직접 구현 ===== */
+(function(){
+  var standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+  if(!standalone||!('ontouchstart' in window)) return;
+  var ind=document.createElement('div'), TH=70, y0=null, d=0;
+  ind.className='ptr'; ind.setAttribute('aria-hidden','true');
+  ind.innerHTML='<i>↓</i><span>당겨서 새로고침</span>';
+  document.body.appendChild(ind);
+  function show(px){
+    ind.classList.remove('back');
+    ind.style.opacity=Math.min(1,px/35); ind.style.transform='translate(-50%,'+(Math.min(px,90)-60)+'px)';
+    var r=px>=TH; ind.classList.toggle('ready',r); ind.lastChild.textContent=r?'놓으면 새로고침':'당겨서 새로고침';
+  }
+  function hide(){ ind.classList.add('back'); ind.classList.remove('ready'); ind.style.opacity=0; ind.style.transform='translate(-50%,-60px)'; }
+  addEventListener('touchstart',function(e){
+    y0=(window.scrollY<=0&&e.touches.length===1&&!document.querySelector('dialog[open]'))?e.touches[0].clientY:null; d=0;
+  },{passive:true});
+  addEventListener('touchmove',function(e){
+    if(y0===null) return;
+    d=(e.touches[0].clientY-y0)*0.5;
+    if(d<=0||window.scrollY>0){ d=0; hide(); return; }
+    show(d);
+  },{passive:true});
+  addEventListener('touchend',function(){
+    if(y0===null) return; y0=null;
+    if(d>=TH){ ind.classList.add('go'); ind.lastChild.textContent='새로고침 중…'; ind.firstChild.textContent='↻'; setTimeout(function(){ location.reload(); },150); }
+    else hide();
+  });
+  addEventListener('touchcancel',function(){ y0=null; hide(); });
 })();
 </script>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <!-- 피렌체 두오모(산타 마리아 델 피오레) 아이콘 -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9ecfa"/>
+      <stop offset="1" stop-color="#fbe7d6"/>
+    </linearGradient>
+    <linearGradient id="dome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b8462f"/>
+      <stop offset=".55" stop-color="#d4603f"/>
+      <stop offset="1" stop-color="#a73e2a"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" fill="url(#sky)"/>
+
+  <!-- 성당 본체 (흰 대리석 + 녹색 띠) -->
+  <rect x="22" y="128" width="136" height="34" rx="2" fill="#f6f1e7"/>
+  <rect x="22" y="134" width="136" height="3" fill="#5c8b6a"/>
+  <rect x="22" y="150" width="136" height="3" fill="#5c8b6a"/>
+  <path d="M22 128 L40 118 L140 118 L158 128 Z" fill="#c8553d"/>
+  <g fill="#5c8b6a">
+    <rect x="36" y="140" width="7" height="10" rx="3.5"/>
+    <rect x="56" y="140" width="7" height="10" rx="3.5"/>
+    <rect x="117" y="140" width="7" height="10" rx="3.5"/>
+    <rect x="137" y="140" width="7" height="10" rx="3.5"/>
+  </g>
+
+  <!-- 드럼 (팔각 기단 + 둥근 창) -->
+  <rect x="54" y="100" width="72" height="22" fill="#f6f1e7"/>
+  <rect x="54" y="100" width="72" height="3" fill="#5c8b6a"/>
+  <rect x="54" y="119" width="72" height="3" fill="#5c8b6a"/>
+  <circle cx="72" cy="111" r="4" fill="#5c8b6a"/>
+  <circle cx="90" cy="111" r="4" fill="#5c8b6a"/>
+  <circle cx="108" cy="111" r="4" fill="#5c8b6a"/>
+
+  <!-- 돔 (테라코타 + 흰 리브) -->
+  <path d="M56 101 C56 70 74 50 90 42 C106 50 124 70 124 101 Z" fill="url(#dome)"/>
+  <g fill="none" stroke="#f7f1e6" stroke-width="3" stroke-linecap="round">
+    <path d="M90 101 L90 44"/>
+    <path d="M73 101 C73 78 81 58 90 44"/>
+    <path d="M107 101 C107 78 99 58 90 44"/>
+    <path d="M57 101 C57 72 73 52 90 43"/>
+    <path d="M123 101 C123 72 107 52 90 43"/>
+  </g>
+
+  <!-- 랜턴 -->
+  <rect x="83" y="28" width="14" height="15" rx="1.5" fill="#f6f1e7"/>
+  <rect x="86.5" y="31" width="2.5" height="9" fill="#5c8b6a"/>
+  <rect x="91" y="31" width="2.5" height="9" fill="#5c8b6a"/>
+  <path d="M82 28 L90 17 L98 28 Z" fill="#f6f1e7"/>
+  <circle cx="90" cy="15" r="3" fill="#e3b04b"/>
+  <rect x="89" y="6" width="2" height="8" fill="#e3b04b"/>
+  <rect x="86.5" y="8.5" width="7" height="2" fill="#e3b04b"/>
+</svg>
