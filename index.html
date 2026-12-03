@@ -18,6 +18,7 @@
   --stay-bg:#fdf0f2; --stay-line:#f1d5db;            /* 파스텔 로즈 */
   --hstay-bg:#fff9dc; --hstay-line:#f2e3a6;          /* 연한 노랑 (상단 숙소) */
   --ok-bg:#eaf7ef; --ok-line:#c6e7d4;                /* 파스텔 그린 (예약 완료) */
+  --duty-bg:#fff4ea; --duty-line:#f8d9bd;          /* 연한 오렌지 (면세점 구매 박스) */
   --sync-bg:#ffe6d1; --sync-line:#f6c9a2; --sync-ink:#b45a1f; --sync-hover:#ffd9b8;  /* 파스텔 오렌지 (동기화 버튼) */
   --done:#2f7d68; --done-bg:#e0f4ee; --todo:#b4533f; --todo-bg:#fde6df; --site:#6e6b84; --site-bg:#efedf6;
   --serif:"Gowun Batang","Nanum Myeongjo",serif;
@@ -26,12 +27,12 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#16151f; --card:#1e1d2a; --head:#252433; --ink:#eae8f5; --muted:#a4a1b9; --line:#302e40;
   --accent:#b3aef0; --chip-hover:#2d2a45;
-  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526; --ok-bg:#172a21; --ok-line:#2b4a3a; --sync-bg:#3b2a1c; --sync-line:#634329; --sync-ink:#f6b781; --sync-hover:#4a3422; 
+  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526; --ok-bg:#172a21; --ok-line:#2b4a3a; --duty-bg:#2a2019; --duty-line:#4a3627; --sync-bg:#3b2a1c; --sync-line:#634329; --sync-ink:#f6b781; --sync-hover:#4a3422; 
   --done:#86d6bd; --done-bg:#1b3330; --todo:#f3a593; --todo-bg:#3a2420; --site:#b3b0c8; --site-bg:#2a2938; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#16151f; --card:#1e1d2a; --head:#252433; --ink:#eae8f5; --muted:#a4a1b9; --line:#302e40;
   --accent:#b3aef0; --chip-hover:#2d2a45;
-  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526; --ok-bg:#172a21; --ok-line:#2b4a3a; --sync-bg:#3b2a1c; --sync-line:#634329; --sync-ink:#f6b781; --sync-hover:#4a3422; 
+  --memo-bg:#1c2335; --memo-line:#2f3a55; --stay-bg:#2c1f26; --stay-line:#4a3139; --hstay-bg:#2e2a18; --hstay-line:#4d4526; --ok-bg:#172a21; --ok-line:#2b4a3a; --duty-bg:#2a2019; --duty-line:#4a3627; --sync-bg:#3b2a1c; --sync-line:#634329; --sync-ink:#f6b781; --sync-hover:#4a3422; 
   --done:#86d6bd; --done-bg:#1b3330; --todo:#f3a593; --todo-bg:#3a2420; --site:#b3b0c8; --site-bg:#2a2938; color-scheme:dark}
 
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -167,7 +168,18 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .tools .me button{border-color:transparent;background:transparent;padding:3px 10px}
 .tools .me button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 .me.need{border-color:var(--todo);box-shadow:0 0 0 3px var(--todo-bg)}
-.cl-th .mine{color:var(--accent);font-weight:700}
+.cl-th .mine,.dl .mine{color:var(--accent);font-weight:700}
+.hbox.duty{background:var(--duty-bg);border-color:var(--duty-line)}
+.hbox.duty .hb-t{color:var(--sync-ink);margin-bottom:4px}
+.dl .dr{display:grid;grid-template-columns:minmax(0,1fr) 34px 34px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--duty-line)}
+.dl .dr:first-child{border-top:0}
+.dl .dr.th{padding-block:0 4px;font-size:12px;color:var(--muted);border-top:0}
+.dl .dr.th span:nth-child(n+2){text-align:center}
+.dl .nm{min-width:0;font-weight:500}
+.dl .nm small{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+.dl .dr.o .nm{color:var(--done)}
+.dl .dr.x .nm{color:var(--muted);text-decoration:line-through}
+@media (max-width:600px){.dl .dr{grid-template-columns:minmax(0,1fr) 30px 30px;gap:6px}}
 .ck.ro{opacity:.45;cursor:not-allowed}
 .ck.ro:hover{border-color:var(--line)}
 .ck-legend{font-size:12.5px;color:var(--muted)}
@@ -242,6 +254,10 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 <div id="pg-check" role="tabpanel" aria-labelledby="tab-check">
   <section class="day" id="ck-sum" aria-label="준비 현황">
+    <div class="hbox duty" id="duty" hidden>
+      <div class="hb-t">면세점 구매 <span id="dutyn"></span></div>
+      <div class="dl" id="dutylist"></div>
+    </div>
     <div class="ck-top">
       <div class="prog"><div class="lb" id="ckl"></div><div class="bar"><i id="ckb"></i></div></div>
       <div class="tools"><div class="me" role="group" aria-label="이 기기 사용자"><span>이 기기</span><button type="button" data-me="h" aria-pressed="false">JH</button><button type="button" data-me="m" aria-pressed="false">JM</button></div><button type="button" id="ck-left" aria-pressed="false">남은 것만</button><button type="button" id="ck-reset">초기화</button><button type="button" id="ck-other" aria-pressed="false">상대 칸 편집</button><button type="button" id="ck-resetall" class="danger" hidden>전체 초기화</button></div>
@@ -644,6 +660,13 @@ function orderFixOps(list){
   });
   return ops;
 }
+/* '면세점 구매' 분류 정리(1회성): 그 분류의 품목은 '기타'로 옮기고 비고에 '면세점 구매' 표시 → 위쪽 박스에만 모아 보임 */
+function dutyCatFixOps(list){
+  return list.filter(function(t){ return t.c==='면세점 구매'; }).map(function(t){
+    var n=t.n||''; if(!/면세점\s*구매/.test(n)) n=n?n+' / 면세점 구매':'면세점 구매';
+    return {op:'edit',id:t.id,c:'기타',i:t.i,n:n};
+  });
+}
 function sync(){
   if(!SYNC_URL||syncing) return;
   syncing=true; ckRender(); progress('시트 읽는 중');
@@ -655,7 +678,7 @@ function sync(){
     var sent=outbox.slice();
     return sendOps(sent).then(function(x){
       outbox=outbox.slice(sent.length); saveOut();
-      var list=x?x.items:r.items, fix=orderFixOps(list);
+      var list=x?x.items:r.items, fix=orderFixOps(list).concat(dutyCatFixOps(list));
       return fix.length?sendOps(fix).then(function(y){ return y.items; }):list;
     });
   }).then(function(list){
@@ -712,10 +735,7 @@ function ckRender(){
         return '<div class="ci'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'">'+
           '<span class="it">'+esc(t.i)+'<button type="button" class="pen" data-pen="'+id+'" data-f="p'+id+'" aria-label="품목 수정: '+esc(t.i)+'" title="품목 수정">'+PEN+'</button></span>'+
           '<span class="nt">'+esc(t.n||'')+'</span>'+
-          WHO.map(function(w){ var s=t[w[0]]||'';
-            var ro=!canEdit(w[0]);
-            return '<button type="button" class="ck'+(s?' '+s:'')+(ro?' ro':'')+'" data-id="'+id+'" data-who="'+w[0]+'" data-f="'+w[0]+id+'"'+(ro?' aria-disabled="true" tabindex="-1"':'')+' aria-label="'+esc(t.i)+' '+w[1]+' · '+CK_LBL[s]+'">'+(ICON[s]||'')+'</button>';
-          }).join('')+'</div>';
+          ckBtns(t,'')+'</div>';
       }).join('')+'</div></section>';
   });
   if(!cs.length) html='<section class="day"><button type="button" class="add-first" data-act="addCat" data-c="">＋ 분류 추가</button></section>';
@@ -728,13 +748,37 @@ function ckRender(){
   }).join(' · ');
   var nh=T.t-T.hx, nm=T.t-T.mx;
   document.getElementById('ckb').style.width=(nh+nm?(T.h+T.m)/(nh+nm)*100:0)+'%';
-  if(focSel){ var el=clEl.querySelector('[data-f="'+focSel+'"]'); if(el) el.focus(); }
+  renderDuty();
+  if(focSel){ var el=document.querySelector('#pg-check [data-f="'+focSel+'"]'); if(el) el.focus(); }
   setNavH(); spy();
+}
+/* JH·JM 체크 칸 2개 (fp: 포커스 복원용 접두어 — 면세점 박스는 'd') */
+function ckBtns(t,fp){
+  var id=esc(t.id);
+  return WHO.map(function(w){ var s=t[w[0]]||'', ro=!canEdit(w[0]);
+    return '<button type="button" class="ck'+(s?' '+s:'')+(ro?' ro':'')+'" data-id="'+id+'" data-who="'+w[0]+'" data-f="'+fp+w[0]+id+'"'+(ro?' aria-disabled="true" tabindex="-1"':'')+' aria-label="'+esc(t.i)+' '+w[1]+' · '+CK_LBL[s]+'">'+(ICON[s]||'')+'</button>';
+  }).join('');
+}
+/* 비고에 '면세점 구매'가 있는 품목 → 준비현황 위 '면세점 구매' 박스 */
+var DUTY_RE=/면세점\s*구매/;
+function isDuty(t){ return DUTY_RE.test(t.n||''); }
+function dutyNote(t){ return (t.n||'').replace(/\s*[\/·,]?\s*면세점\s*구매\s*[\/·,]?\s*/,' ').trim(); }
+function renderDuty(){
+  var list=items.filter(isDuty), box=document.getElementById('duty');
+  box.hidden=!list.length; if(!list.length) return;
+  var done=list.filter(function(t){ return t.h&&t.m; }).length;
+  document.getElementById('dutyn').textContent=list.length+'개'+(done?' · 완료 '+done:'');
+  document.getElementById('dutylist').innerHTML='<div class="dr th"><span></span>'+WHO.map(function(w){ return '<span'+(w[0]===me?' class="mine"':'')+'>'+w[1]+'</span>'; }).join('')+'</div>'+
+    list.map(function(t){ var nt=dutyNote(t);
+      return '<div class="dr'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'"><span class="nm">'+esc(t.i)+'<small>'+esc(t.c)+(nt?' · '+esc(nt):'')+'</small></span>'+ckBtns(t,'d')+'</div>';
+    }).join('');
 }
 function lastIdOf(c){ var id=null; items.forEach(function(t){ if(t.c===c) id=t.id; }); return id; }
 
 /* 체크는 체크 칸, 수정은 연필 버튼을 누를 때만 */
-clEl.addEventListener('click',function(e){
+document.getElementById('dutylist').addEventListener('click',ckClick);
+clEl.addEventListener('click',ckClick);
+function ckClick(e){
   var b=e.target.closest('.ck');
   if(b){ var id=b.getAttribute('data-id'), w=b.getAttribute('data-who'), t=items.filter(function(x){return x.id===id})[0]; if(!t) return;
     if(!me){ if(!confirm('이 기기 사용자를 '+whoName(w)+'(으)로 지정할까요?\n지정하면 '+whoName(w)+' 칸만 체크할 수 있습니다. (위쪽 "이 기기"에서 바꿀 수 있음)')) return; setMe(w); }
@@ -748,7 +792,7 @@ clEl.addEventListener('click',function(e){
     else if(a.dataset.act==='addCat') openDlg('newcat',{after:lastIdOf(c)});
     else if(a.dataset.act==='renCat') openDlg('cat',{c:c});
   }
-});
+}
 
 /* ---- 추가·수정 팝업 ---- */
 var dlg=document.getElementById('ckdlg'), fm=document.getElementById('ckform'), dlgMode='', dlgItem=null;
@@ -802,6 +846,7 @@ document.getElementById('ck-other').addEventListener('click',function(){
 document.getElementById('ck-resetall').addEventListener('click',function(){
   if(confirm('JH·JM 두 사람의 모든 체크를 지울까요?') && confirm('정말 전체 초기화할까요? 동기화하면 상대 기기에도 반영됩니다.')) act({op:'reset'});
 });
+actMany(dutyCatFixOps(items));
 ckRender();
 
 /* ===== 상단 메뉴 (여행준비물 / 일정표) ===== */
