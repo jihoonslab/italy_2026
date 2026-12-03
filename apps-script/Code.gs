@@ -1,0 +1,95 @@
+/**
+ * 여행준비물 동기화 서버 (Google Apps Script 웹 앱)
+ *
+ * 설정 방법은 apps-script/README.md 참고.
+ * 시트 '준비물' : id | 분류 | 품목 | 비고 | 체크(''=미체크, o=챙김, x=제외)
+ *  - 분류 순서는 시트에서 처음 나오는 순서, 분류 안 품목 순서는 시트 행 순서.
+ *  - 시트에서 직접 고쳐도 됩니다(id 칸은 비우지 말 것. 새 행을 직접 넣을 때는 아무 고유한 값).
+ *
+ * 읽기(GET)는 누구나, 쓰기(POST)는 편집 비밀번호가 맞을 때만.
+ */
+const EDIT_KEY = 'CHANGE_ME';   // ← 편집 비밀번호로 바꾸세요. (바꾼 값은 GitHub에 올리지 마세요)
+const SHEET = '준비물';
+const HEAD = ['id', '분류', '품목', '비고', '체크'];
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let s = ss.getSheetByName(SHEET);
+  if (!s) {
+    s = ss.insertSheet(SHEET);
+    s.getRange('A:E').setNumberFormat('@');           // '12/6', '1' 같은 값이 날짜·숫자로 바뀌지 않도록
+    s.getRange(1, 1, 1, 5).setValues([HEAD]).setFontWeight('bold');
+    s.setFrozenRows(1);
+  }
+  return s;
+}
+
+function read_(s) {
+  const n = s.getLastRow();
+  if (n < 2) return [];
+  return s.getRange(2, 1, n - 1, 5).getDisplayValues()
+    .map(r => ({ id: r[0], c: r[1], i: r[2], n: r[3], s: r[4] === 'o' || r[4] === 'x' ? r[4] : '' }))
+    .filter(x => x.id && x.c && x.i);
+}
+
+function txt_(v) { v = String(v == null ? '' : v).trim().slice(0, 200); return /^[=+@]/.test(v) ? "'" + v : v; }
+function row_(s, id) {
+  const n = s.getLastRow();
+  if (n < 2) return 0;
+  const i = s.getRange(2, 1, n - 1, 1).getDisplayValues().findIndex(r => r[0] === id);
+  return i < 0 ? 0 : i + 2;
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function doGet() { return out_({ ok: true, items: read_(sheet_()) }); }
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const b = JSON.parse(e.postData.contents);
+    if (EDIT_KEY === 'CHANGE_ME') return out_({ ok: false, error: 'setkey' });
+    if (b.key !== EDIT_KEY) return out_({ ok: false, error: 'auth' });
+    const s = sheet_();
+    let r, v;
+    switch (b.op) {
+      case 'ping': break;
+      case 'seed':   // 시트가 비어 있을 때만 초기 목록 올리기
+        if (!read_(s).length && b.items && b.items.length)
+          s.getRange(2, 1, b.items.length, 5).setNumberFormat('@')
+            .setValues(b.items.map(x => [txt_(x.id), txt_(x.c), txt_(x.i), txt_(x.n), x.s === 'o' || x.s === 'x' ? x.s : '']));
+        break;
+      case 'set':
+        if ((r = row_(s, b.id))) s.getRange(r, 5).setValue(b.s === 'o' || b.s === 'x' ? b.s : '');
+        break;
+      case 'add':
+        r = s.getLastRow() + 1;
+        s.getRange(r, 1, 1, 5).setNumberFormat('@').setValues([[txt_(b.item.id), txt_(b.item.c), txt_(b.item.i), txt_(b.item.n), '']]);
+        break;
+      case 'edit':
+        if ((r = row_(s, b.id))) s.getRange(r, 2, 1, 3).setValues([[txt_(b.c), txt_(b.i), txt_(b.n)]]);
+        break;
+      case 'del':
+        if ((r = row_(s, b.id))) s.deleteRow(r);
+        break;
+      case 'renameCat':
+        v = s.getDataRange().getDisplayValues();
+        for (r = 1; r < v.length; r++) if (v[r][1] === b.from) s.getRange(r + 1, 2).setValue(txt_(b.to));
+        break;
+      case 'delCat':
+        v = s.getDataRange().getDisplayValues();
+        for (r = v.length - 1; r >= 1; r--) if (v[r][1] === b.c) s.deleteRow(r + 1);
+        break;
+      case 'reset':
+        if (s.getLastRow() > 1) s.getRange(2, 5, s.getLastRow() - 1, 1).clearContent();
+        break;
+      default:
+        return out_({ ok: false, error: 'op' });
+    }
+    return out_({ ok: true, items: read_(s) });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
