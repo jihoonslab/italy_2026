@@ -158,6 +158,17 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .tools{display:flex;gap:6px;flex-wrap:wrap}
 .tools button{appearance:none;font:inherit;font-size:13px;font-weight:500;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:5px 12px;cursor:pointer;white-space:nowrap}
 .tools button:hover,.tools button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.tools button[hidden]{display:none}
+.tools .danger{color:var(--todo);border-color:var(--todo)}
+.tools .danger:hover{background:var(--todo);color:var(--bg)}
+.me{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--head)}
+.me span{font-size:12px;color:var(--muted);padding:0 6px 0 8px}
+.tools .me button{border-color:transparent;background:transparent;padding:3px 10px}
+.tools .me button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.me.need{border-color:var(--todo);box-shadow:0 0 0 3px var(--todo-bg)}
+.cl-th .mine{color:var(--accent);font-weight:700}
+.ck.ro{opacity:.45;cursor:not-allowed}
+.ck.ro:hover{border-color:var(--line)}
 .ck-legend{font-size:12.5px;color:var(--muted)}
 .cl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .cl-th,.ci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) 34px 34px;gap:10px;align-items:center;padding:7px 14px}
@@ -232,9 +243,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <section class="day" id="ck-sum" aria-label="준비 현황">
     <div class="ck-top">
       <div class="prog"><div class="lb" id="ckl"></div><div class="bar"><i id="ckb"></i></div></div>
-      <div class="tools"><button type="button" id="ck-left" aria-pressed="false">남은 것만</button><button type="button" id="ck-reset">초기화</button></div>
+      <div class="tools"><div class="me" role="group" aria-label="이 기기 사용자"><span>이 기기</span><button type="button" data-me="h" aria-pressed="false">JH</button><button type="button" data-me="m" aria-pressed="false">JM</button></div><button type="button" id="ck-left" aria-pressed="false">남은 것만</button><button type="button" id="ck-reset">초기화</button><button type="button" id="ck-other" aria-pressed="false">상대 칸 편집</button><button type="button" id="ck-resetall" class="danger" hidden>전체 초기화</button></div>
     </div>
-    <div class="ck-legend">JH·JM 체크 칸을 누를 때마다 빈칸 → ✓ 챙김 → ✕ 제외 순으로 바뀝니다. 연필 버튼으로 수정·삭제합니다. <span class="ck-sync" id="ck-sync" role="status"></span></div>
+    <div class="ck-legend">내 체크 칸을 누를 때마다 빈칸 → ✓ 챙김 → ✕ 제외 순으로 바뀝니다. 연필 버튼으로 수정·삭제합니다. <span class="ck-sync" id="ck-sync" role="status"></span></div>
   </section>
   <div id="cl"></div>
   <footer>처음 목록: 여행체크리스트_20261203_GPT.xlsx · 이후 변경은 구글 시트에 저장</footer>
@@ -649,6 +660,22 @@ idleStatus();
 var SYNC_ICON='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 6.5A5 5 0 0 0 4 4.2L2.8 5.4M3 9.5a5 5 0 0 0 9 2.3l1.2-1.2M2.8 2.4v3h3M13.2 13.6v-3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 document.getElementById('ckstrip').addEventListener('click',function(e){ if(e.target.closest('#sync-btn')) sync(); });
 var ckLeft=false, clEl=document.getElementById('cl'), WHO=[['h','JH'],['m','JM']];
+/* 이 기기 사용자(JH/JM): 내 칸만 체크 가능 · '상대 칸 편집'을 켜면 둘 다 (새로고침하면 꺼짐) */
+var LS_ME='italy2026-prep-me', me=lsGet(LS_ME), otherEdit=false;
+if(me!=='h'&&me!=='m') me=null;
+function whoName(w){ return w==='h'?'JH':'JM'; }
+function canEdit(w){ return !me||otherEdit||w===me; }
+function setMe(w){
+  me=w; lsSet(LS_ME,w);
+  [].forEach.call(document.querySelectorAll('.me button'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-me')===w); });
+  document.querySelector('.me').classList.remove('need');
+  ckRender();
+}
+function actMany(ops){
+  if(!ops.length) return;
+  ops.forEach(function(o){ applyOp(o); if(SYNC_URL) outbox.push(o); });
+  saveLocal(); if(SYNC_URL) saveOut(); ckRender(); idleStatus();
+}
 function cats(){ var a=[]; items.forEach(function(t){ if(a.indexOf(t.c)<0) a.push(t.c); }); return a; }
 function ckRender(){
   var foc=document.activeElement, focSel=foc&&foc.getAttribute&&foc.getAttribute('data-f');
@@ -657,20 +684,21 @@ function ckRender(){
     var list=items.filter(function(t){return t.c===c}), G={t:list.length,h:0,m:0,hx:0,mx:0};
     list.forEach(function(t){ WHO.forEach(function(w){ if(t[w[0]]==='o')G[w[0]]++; if(t[w[0]]==='x')G[w[0]+'x']++; }); });
     for(var k in G) T[k]+=G[k];
-    var full=G.h===G.t-G.hx && G.m===G.t-G.mx, vis=list.filter(function(t){ return !(ckLeft&&t.h&&t.m); }), hide=!vis.length;
+    var full=G.h===G.t-G.hx && G.m===G.t-G.mx, vis=list.filter(function(t){ return !(ckLeft&&(me?t[me]:t.h&&t.m)); }), hide=!vis.length;
     strip+='<a href="#ck'+gi+'"'+(full?' class="full"':'')+(hide?' hidden':'')+'>'+esc(c)+'</a>';
     html+='<section class="day grp'+(full?' full':'')+'" id="ck'+gi+'"'+(hide?' hidden':'')+'><div class="dh">'+
       '<h2>'+esc(c)+'<button type="button" class="pen" data-act="renCat" data-c="'+esc(c)+'" data-f="r'+gi+'" aria-label="분류명 수정: '+esc(c)+'" title="분류명 수정">'+PEN+'</button>'+
       '<small>JH '+G.h+'/'+(G.t-G.hx)+' · JM '+G.m+'/'+(G.t-G.mx)+'</small></h2>'+
       '<div class="rt"><button type="button" data-act="addCat" data-c="'+esc(c)+'" data-f="c'+gi+'">＋ 분류</button><button type="button" data-act="addItem" data-c="'+esc(c)+'" data-f="i'+gi+'">＋ 품목</button></div>'+
-      '</div><div class="cl"><div class="cl-th"><span>품목</span><span>비고</span><span>JH</span><span>JM</span></div>'+
+      '</div><div class="cl"><div class="cl-th"><span>품목</span><span>비고</span>'+WHO.map(function(w){ return '<span'+(w[0]===me?' class="mine" title="이 기기(나)"':'')+'>'+w[1]+'</span>'; }).join('')+'</div>'+
       vis.map(function(t){
         var id=esc(t.id);
         return '<div class="ci'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'">'+
           '<span class="it">'+esc(t.i)+'<button type="button" class="pen" data-pen="'+id+'" data-f="p'+id+'" aria-label="품목 수정: '+esc(t.i)+'" title="품목 수정">'+PEN+'</button></span>'+
           '<span class="nt">'+esc(t.n||'')+'</span>'+
           WHO.map(function(w){ var s=t[w[0]]||'';
-            return '<button type="button" class="ck'+(s?' '+s:'')+'" data-id="'+id+'" data-who="'+w[0]+'" data-f="'+w[0]+id+'" aria-label="'+esc(t.i)+' '+w[1]+' · '+CK_LBL[s]+'">'+(ICON[s]||'')+'</button>';
+            var ro=!canEdit(w[0]);
+            return '<button type="button" class="ck'+(s?' '+s:'')+(ro?' ro':'')+'" data-id="'+id+'" data-who="'+w[0]+'" data-f="'+w[0]+id+'"'+(ro?' aria-disabled="true" tabindex="-1"':'')+' aria-label="'+esc(t.i)+' '+w[1]+' · '+CK_LBL[s]+'">'+(ICON[s]||'')+'</button>';
           }).join('')+'</div>';
       }).join('')+'</div></section>';
   });
@@ -693,6 +721,8 @@ function lastIdOf(c){ var id=null; items.forEach(function(t){ if(t.c===c) id=t.i
 clEl.addEventListener('click',function(e){
   var b=e.target.closest('.ck');
   if(b){ var id=b.getAttribute('data-id'), w=b.getAttribute('data-who'), t=items.filter(function(x){return x.id===id})[0]; if(!t) return;
+    if(!me){ if(!confirm('이 기기 사용자를 '+whoName(w)+'(으)로 지정할까요?\n지정하면 '+whoName(w)+' 칸만 체크할 수 있습니다. (위쪽 "이 기기"에서 바꿀 수 있음)')) return; setMe(w); }
+    else if(!canEdit(w)){ status(whoName(w)+' 칸은 상대 칸입니다 · 바꾸려면 "상대 칸 편집"을 켜세요','err'); return; }
     var s=t[w]||''; act({op:'set',id:id,who:w,s:s===''?'o':s==='o'?'x':''}); return; }
   var p=e.target.closest('[data-pen]');
   if(p){ openDlg('edit',items.filter(function(x){return x.id===p.getAttribute('data-pen')})[0]); return; }
@@ -737,8 +767,24 @@ document.getElementById('dlg-del').addEventListener('click',function(){
 document.getElementById('ck-left').addEventListener('click',function(){
   ckLeft=!ckLeft; this.setAttribute('aria-pressed',ckLeft); ckRender();
 });
+[].forEach.call(document.querySelectorAll('.me button'),function(b){
+  b.setAttribute('aria-pressed',b.getAttribute('data-me')===me);
+  b.addEventListener('click',function(){ var w=b.getAttribute('data-me'); if(w!==me) setMe(w); });
+});
+/* 초기화: 내 칸만 · 전체 초기화는 '상대 칸 편집'을 켰을 때만, 두 번 확인 */
 document.getElementById('ck-reset').addEventListener('click',function(){
-  if(confirm('JH·JM 모든 체크(챙김·제외)를 지울까요?')) act({op:'reset'});
+  if(!me){ document.querySelector('.me').classList.add('need'); status('먼저 "이 기기" 사용자(JH/JM)를 선택하세요','err'); return; }
+  var mine=items.filter(function(t){ return t[me]; });
+  if(!mine.length){ status(whoName(me)+' 칸에 지울 체크가 없습니다'); return; }
+  if(confirm(whoName(me)+' 칸의 체크 '+mine.length+'개(챙김·제외)를 지울까요?\n상대 칸은 그대로 둡니다.'))
+    actMany(mine.map(function(t){ return {op:'set',id:t.id,who:me,s:''}; }));
+});
+document.getElementById('ck-other').addEventListener('click',function(){
+  otherEdit=!otherEdit; this.setAttribute('aria-pressed',otherEdit);
+  document.getElementById('ck-resetall').hidden=!otherEdit; ckRender();
+});
+document.getElementById('ck-resetall').addEventListener('click',function(){
+  if(confirm('JH·JM 두 사람의 모든 체크를 지울까요?') && confirm('정말 전체 초기화할까요? 동기화하면 상대 기기에도 반영됩니다.')) act({op:'reset'});
 });
 ckRender();
 
