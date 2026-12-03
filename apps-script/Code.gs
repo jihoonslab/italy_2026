@@ -43,7 +43,8 @@ function row_(s, id) {
   const i = s.getRange(2, 1, n - 1, 1).getDisplayValues().findIndex(r => r[0] === id);
   return i < 0 ? 0 : i + 2;
 }
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+const VERSION = 2;   // 2 = batch(여러 변경 한 번에) 지원
+function out_(o) { o.v = VERSION; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function doGet() { return out_({ ok: true, items: read_(sheet_()) }); }
 

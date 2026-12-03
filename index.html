@@ -596,8 +596,18 @@ function askKey(msg){
   var k=prompt((msg?msg+'\n':'')+'편집 비밀번호를 입력하세요. (이 기기에 저장됩니다)');
   if(k) lsSet(LS_KEY,k.trim()); return k;
 }
+/* 요청마다 40초 제한 (응답이 없으면 실패로 처리해 버튼이 멈춰 있지 않게) */
 function getJSON(o){
-  return fetch(SYNC_URL,o).then(function(r){ return r.json(); });
+  var ctl=window.AbortController?new AbortController():null, tm=ctl&&setTimeout(function(){ ctl.abort(); },40000);
+  return fetch(SYNC_URL,Object.assign({},o,ctl?{signal:ctl.signal}:{})).then(function(r){ return r.json(); })
+    .catch(function(e){ throw new Error(e&&e.name==='AbortError'?'응답 시간 초과':e.message); })
+    .finally(function(){ if(tm) clearTimeout(tm); });
+}
+var oldServer=false, prog='';
+function progress(t){
+  prog=t; status('동기화 중… '+t);
+  var b=document.getElementById('sync-btn'), m=/^(\d+ \/ \d+)/.exec(t);
+  if(b) b.lastChild.textContent='동기화 중…'+(m?' '+m[1]:'');
 }
 /* 비밀번호를 붙여 보내고, 틀리면 한 번 다시 묻기 */
 function post(body,retry){
@@ -613,8 +623,10 @@ function sendOps(ops){
   if(!ops.length) return Promise.resolve(null);
   return post({op:'batch',ops:ops}).catch(function(e){
     if(e.message!=='op') throw e;
+    /* 예전 Code.gs: 한 건씩 (건당 2초 안팎) → 진행 상황 표시 */
+    oldServer=true;
     var last=null, p=Promise.resolve();
-    ops.forEach(function(o){ p=p.then(function(){ return post(o).then(function(r){ last=r; }); }); });
+    ops.forEach(function(o,k){ p=p.then(function(){ progress((k+1)+' / '+ops.length+'건'); return post(o).then(function(r){ last=r; }); }); });
     return p.then(function(){ return last; });
   });
 }
@@ -634,9 +646,11 @@ function orderFixOps(list){
 }
 function sync(){
   if(!SYNC_URL||syncing) return;
-  syncing=true; ckRender(); status('동기화 중…');
+  syncing=true; ckRender(); progress('시트 읽는 중');
   getJSON().then(function(r){
     if(!r.ok) throw new Error(r.error);
+    oldServer=!r.v;
+    if(outbox.length) progress('변경 '+outbox.length+'건 보내는 중');
     if(!r.items.length) return post({op:'seed',items:items}).then(function(x){ outbox=[]; saveOut(); return x.items; });
     var sent=outbox.slice();
     return sendOps(sent).then(function(x){
@@ -645,7 +659,8 @@ function sync(){
       return fix.length?sendOps(fix).then(function(y){ return y.items; }):list;
     });
   }).then(function(list){
-    items=norm(list); saveLocal(); syncing=false; ckRender(); status('동기화됨 · '+hm(),'ok');
+    items=norm(list); saveLocal(); syncing=false; ckRender();
+    status('동기화됨 · '+hm()+(oldServer?' · Apps Script를 새 버전으로 재배포하면 더 빨라집니다':''),'ok');
   }).catch(function(e){
     syncing=false; ckRender(); status('동기화 실패 · '+(e.message==='Failed to fetch'?'인터넷 연결 확인':e.message),'err');
   });
@@ -706,7 +721,7 @@ function ckRender(){
   if(!cs.length) html='<section class="day"><button type="button" class="add-first" data-act="addCat" data-c="">＋ 분류 추가</button></section>';
   clEl.innerHTML=html;
   if(SYNC_URL) strip+='<button type="button" class="sync-btn" id="sync-btn"'+(syncing?' disabled':'')+' title="구글 시트와 동기화">'+SYNC_ICON+
-    (syncing?'동기화 중…':'동기화'+(outbox.length?' <b>'+outbox.length+'</b>':''))+'</button>';
+    (syncing?'<span>동기화 중…</span>':'동기화'+(outbox.length?' <b>'+outbox.length+'</b>':''))+'</button>';
   document.getElementById('ckstrip').innerHTML=strip;
   document.getElementById('ckl').innerHTML='챙김 · '+WHO.map(function(w){
     var need=T.t-T[w[0]+'x']; return w[1]+' <b>'+T[w[0]]+'</b> / '+need;
