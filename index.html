@@ -154,24 +154,23 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .tools button:hover,.tools button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 .ck-legend{font-size:12.5px;color:var(--muted)}
 .cl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cl-th,.ci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) 36px;gap:12px;align-items:center;padding:7px 14px}
+.cl-th,.ci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) 34px 34px;gap:10px;align-items:center;padding:7px 14px}
 .cl-th{background:var(--head);font-size:12px;color:var(--muted);padding-block:9px}
-.cl-th span:last-child{text-align:center}
+.cl-th span:nth-child(n+3){text-align:center}
 .day.full h2 small{color:var(--done)}
 .ci{border-top:1px solid var(--line)}
-.ci.ed{cursor:pointer}
-.ci.ed:hover{background:var(--head)}
-.ci.ed:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.pen{display:inline-flex;vertical-align:-2px;color:var(--accent);margin-left:2px}
-.pen svg{width:13px;height:13px}
+.pen{appearance:none;display:inline-grid;place-items:center;width:26px;height:26px;margin:-4px 0 -4px 2px;padding:0;vertical-align:middle;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
+.pen:hover,.pen:focus-visible{color:var(--accent);background:var(--chip-hover)}
+.pen:focus-visible{outline:2px solid var(--accent);outline-offset:0}
+.pen svg{width:14px;height:14px}
+.day h2 .pen{width:30px;height:30px;margin:-6px 0 -6px 2px}
+.day h2 .pen svg{width:17px;height:17px}
+.add-first{appearance:none;font:inherit;font-size:14px;font-weight:500;color:var(--accent);background:var(--card);border:1px dashed var(--accent);border-radius:10px;padding:14px;cursor:pointer}
 .ck-sync{color:var(--muted)}
 .ck-sync.ok{color:var(--done)}
 .ck-sync.err{color:var(--todo)}
-.ck-editbar{display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;background:var(--memo-bg);border:1px solid var(--memo-line);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--muted)}
-.ck-editbar button,.grp .rt button{appearance:none;font:inherit;font-size:13px;font-weight:500;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap}
-.ck-editbar button:hover,.grp .rt button:hover{background:var(--accent);color:var(--bg)}
-.grp .rt button[data-act="delCat"]{color:var(--todo);border-color:var(--todo)}
-.grp .rt button[data-act="delCat"]:hover{background:var(--todo);color:var(--bg)}
+.grp .rt button{appearance:none;font:inherit;font-size:13px;font-weight:500;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:999px;padding:4px 11px;cursor:pointer;white-space:nowrap}
+.grp .rt button:hover{background:var(--accent);color:var(--bg)}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:min(92vw,420px);padding:18px 18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 dialog::backdrop{background:rgba(20,18,35,.4)}
 dialog h3{margin:0 0 12px;font-size:17px;color:var(--accent)}
@@ -196,7 +195,8 @@ dialog input:focus{outline:2px solid var(--accent);outline-offset:0;border-color
 .ck.x{background:var(--todo-bg);border-color:var(--todo);color:var(--todo)}
 .ck:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:600px){
-  .cl-th,.ci{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) 32px;gap:8px;padding-inline:12px 10px}
+  .cl-th,.ci{grid-template-columns:minmax(0,1fr) minmax(0,.75fr) 30px 30px;gap:6px;padding-inline:12px 8px}
+  .ck{width:26px;height:26px}
 }
 
 footer{margin-top:32px;font-size:12px;color:var(--muted)}
@@ -226,10 +226,9 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <section class="day" id="ck-sum" aria-label="준비 현황">
     <div class="ck-top">
       <div class="prog"><div class="lb" id="ckl"></div><div class="bar"><i id="ckb"></i></div></div>
-      <div class="tools"><button type="button" id="ck-left" aria-pressed="false">남은 것만</button><button type="button" id="ck-edit" aria-pressed="false">편집</button><button type="button" id="ck-reset">초기화</button></div>
+      <div class="tools"><button type="button" id="ck-left" aria-pressed="false">남은 것만</button><button type="button" id="ck-reset">초기화</button></div>
     </div>
-    <div class="ck-legend">체크 칸을 누를 때마다 빈칸 → ✓ 챙김 → ✕ 제외 순으로 바뀝니다. <span class="ck-sync" id="ck-sync" role="status"></span></div>
-    <div class="ck-editbar" id="ck-addcat" hidden><span>편집 중 · 줄을 누르면 수정·삭제, 분류 제목 옆 버튼으로 품목 추가·이름 변경·삭제</span><button type="button">＋ 분류 추가</button></div>
+    <div class="ck-legend">JH·JM 체크 칸을 누를 때마다 빈칸 → ✓ 챙김 → ✕ 제외 순으로 바뀝니다. 연필 버튼으로 수정·삭제합니다. <span class="ck-sync" id="ck-sync" role="status"></span></div>
   </section>
   <div id="cl"></div>
   <footer>처음 목록: 여행체크리스트_20261203_GPT.xlsx · 이후 변경은 구글 시트에 저장</footer>
@@ -238,7 +237,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <h3 id="dlg-t">품목 추가</h3>
       <label>분류<input name="c" list="catlist" required maxlength="40" autocomplete="off"></label>
       <datalist id="catlist"></datalist>
-      <label class="f-item">품목<input name="i" maxlength="80" autocomplete="off"></label>
+      <label class="f-item"><span>품목</span><input name="i" maxlength="80" autocomplete="off"></label>
       <label class="f-note">비고<input name="n" maxlength="120" autocomplete="off"></label>
       <div class="dlg-b"><button type="button" id="dlg-del" class="del">삭제</button><span></span><button type="button" id="dlg-cancel">취소</button><button type="submit" class="pri">저장</button></div>
     </form>
@@ -532,7 +531,7 @@ function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; 
 function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
 function newId(){ return 'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 
-/* 항목: {id, c:분류, i:품목, n:비고, s:''|'o'|'x'} — 처음엔 엑셀 목록(CL)으로 시작, 이전 체크 상태는 이어받음 */
+/* 항목: {id, c:분류, i:품목, n:비고, h:JH 체크, m:JM 체크 (''|'o'=챙김|'x'=제외)} — 처음엔 엑셀 목록(CL)으로 시작, 이전 체크 상태는 이어받음 */
 var items=null, needSeed=false;
 try{ items=JSON.parse(lsGet(LS_ITEMS)); }catch(e){}
 if(!Array.isArray(items)){
@@ -540,21 +539,27 @@ if(!Array.isArray(items)){
   items=[];
   CL.forEach(function(g,gi){ var seen={}; g[1].forEach(function(it,ii){
     seen[it[0]]=(seen[it[0]]||0)+1; var k=g[0]+'|'+it[0]+'|'+seen[it[0]];
-    var s=(k in old)?old[k]:(it[2]||''); items.push({id:'c'+gi+'-'+ii,c:g[0],i:it[0],n:it[1]||'',s:s==='o'||s==='x'?s:''});
+    var s=(k in old)?old[k]:(it[2]||''); items.push({id:'c'+gi+'-'+ii,c:g[0],i:it[0],n:it[1]||'',s:s});
   }); });
 }
+/* 예전 단일 체크(s)는 JH·JM 둘 다로 이어받음 */
+function norm(list){ return list.map(function(t){
+  var v=function(x){return x==='o'||x==='x'?x:''};
+  return {id:t.id,c:t.c,i:t.i,n:t.n||'',h:v('h' in t?t.h:t.s),m:v('m' in t?t.m:t.s)};
+}); }
+items=norm(items);
 function saveLocal(){ lsSet(LS_ITEMS,JSON.stringify(items)); }
 
 /* 연산을 로컬에 바로 반영(낙관적 업데이트) — 서버(Code.gs)와 같은 규칙 */
 function applyOp(o){
   var f=function(id){ for(var k=0;k<items.length;k++) if(items[k].id===id) return k; return -1; }, x;
-  if(o.op==='set'){ if((x=f(o.id))>=0) items[x].s=o.s; }
-  else if(o.op==='add') items.push({id:o.item.id,c:o.item.c,i:o.item.i,n:o.item.n||'',s:''});
+  if(o.op==='set'){ if((x=f(o.id))>=0) items[x][o.who]=o.s; }
+  else if(o.op==='add'){ x=o.after?f(o.after):-1; items.splice(x>=0?x+1:items.length,0,{id:o.item.id,c:o.item.c,i:o.item.i,n:o.item.n||'',h:'',m:''}); }
   else if(o.op==='edit'){ if((x=f(o.id))>=0){ items[x].c=o.c; items[x].i=o.i; items[x].n=o.n; } }
   else if(o.op==='del'){ if((x=f(o.id))>=0) items.splice(x,1); }
   else if(o.op==='renameCat') items.forEach(function(t){ if(t.c===o.from) t.c=o.to; });
   else if(o.op==='delCat') items=items.filter(function(t){ return t.c!==o.c; });
-  else if(o.op==='reset') items.forEach(function(t){ t.s=''; });
+  else if(o.op==='reset') items.forEach(function(t){ t.h=t.m=''; });
 }
 
 /* ---- 동기화: 요청은 순서대로 하나씩, 모두 끝난 뒤 서버 목록으로 교체 ---- */
@@ -582,7 +587,7 @@ function send(o,snap){
       });
     };
     return go(true).then(function(r){
-      pending--; if(!pending){ items=r.items; saveLocal(); ckRender(); status('동기화됨 · '+hm(),'ok'); }
+      pending--; if(!pending){ items=norm(r.items); saveLocal(); ckRender(); status('동기화됨 · '+hm(),'ok'); }
     });
   }).catch(function(e){
     if(snap) needSeed=true;
@@ -601,7 +606,7 @@ function pull(){
   fetch(SYNC_URL).then(function(r){ return r.json(); }).then(function(r){
     if(pending||!r.ok) return;
     if(!r.items.length){ needSeed=true; status('시트가 비어 있음 · 첫 저장 때 현재 목록을 올립니다'); return; }
-    needSeed=false; items=r.items; saveLocal(); ckRender(); status('동기화됨 · '+hm(),'ok');
+    needSeed=false; items=norm(r.items); saveLocal(); ckRender(); status('동기화됨 · '+hm(),'ok');
   }).catch(function(){ status('오프라인 · 마지막으로 받은 목록 표시 중','err'); });
 }
 if(SYNC_URL){
@@ -611,67 +616,71 @@ if(SYNC_URL){
 }else status('이 기기 브라우저에만 저장 중');
 
 /* ---- 화면 ---- */
-var ckLeft=false, ckEdit=false, clEl=document.getElementById('cl');
+var ckLeft=false, clEl=document.getElementById('cl'), WHO=[['h','JH'],['m','JM']];
 function cats(){ var a=[]; items.forEach(function(t){ if(a.indexOf(t.c)<0) a.push(t.c); }); return a; }
 function ckRender(){
-  var foc=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('[data-id]'), focId=foc&&foc.getAttribute('data-id');
-  var cs=cats(), html='', strip='<a href="#ck-sum">준비현황</a>', tot=0, on=0, ex=0;
+  var foc=document.activeElement, focSel=foc&&foc.getAttribute&&foc.getAttribute('data-f');
+  var cs=cats(), html='', strip='<a href="#ck-sum">준비현황</a>', T={t:0,h:0,m:0,hx:0,mx:0};
   cs.forEach(function(c,gi){
-    var list=items.filter(function(t){return t.c===c}), o=0, x=0;
-    list.forEach(function(t){ if(t.s==='o')o++; if(t.s==='x')x++; });
-    var need=list.length-x, full=o===need, vis=list.filter(function(t){ return !(ckLeft&&t.s); });
-    tot+=list.length; on+=o; ex+=x;
-    var hide=!vis.length && !ckEdit;
+    var list=items.filter(function(t){return t.c===c}), G={t:list.length,h:0,m:0,hx:0,mx:0};
+    list.forEach(function(t){ WHO.forEach(function(w){ if(t[w[0]]==='o')G[w[0]]++; if(t[w[0]]==='x')G[w[0]+'x']++; }); });
+    for(var k in G) T[k]+=G[k];
+    var full=G.h===G.t-G.hx && G.m===G.t-G.mx, vis=list.filter(function(t){ return !(ckLeft&&t.h&&t.m); }), hide=!vis.length;
     strip+='<a href="#ck'+gi+'"'+(full?' class="full"':'')+(hide?' hidden':'')+'>'+esc(c)+'</a>';
-    html+='<section class="day grp'+(full?' full':'')+'" id="ck'+gi+'"'+(hide?' hidden':'')+'><div class="dh"><h2>'+esc(c)+'<small>'+o+' / '+need+'</small></h2>'+
-      (ckEdit?'<div class="rt"><button type="button" data-act="addItem" data-c="'+esc(c)+'">＋ 품목</button><button type="button" data-act="renCat" data-c="'+esc(c)+'">이름 변경</button><button type="button" data-act="delCat" data-c="'+esc(c)+'">분류 삭제</button></div>':'')+
-      '</div><div class="cl"><div class="cl-th"><span>품목</span><span>비고</span><span>체크</span></div>'+
+    html+='<section class="day grp'+(full?' full':'')+'" id="ck'+gi+'"'+(hide?' hidden':'')+'><div class="dh">'+
+      '<h2>'+esc(c)+'<button type="button" class="pen" data-act="renCat" data-c="'+esc(c)+'" data-f="r'+gi+'" aria-label="분류명 수정: '+esc(c)+'" title="분류명 수정">'+PEN+'</button>'+
+      '<small>JH '+G.h+'/'+(G.t-G.hx)+' · JM '+G.m+'/'+(G.t-G.mx)+'</small></h2>'+
+      '<div class="rt"><button type="button" data-act="addCat" data-c="'+esc(c)+'" data-f="c'+gi+'">＋ 분류</button><button type="button" data-act="addItem" data-c="'+esc(c)+'" data-f="i'+gi+'">＋ 품목</button></div>'+
+      '</div><div class="cl"><div class="cl-th"><span>품목</span><span>비고</span><span>JH</span><span>JM</span></div>'+
       vis.map(function(t){
-        return '<div class="ci'+(t.s?' '+t.s:'')+(ckEdit?' ed':'')+'" data-id="'+esc(t.id)+'"'+(ckEdit?' role="button" tabindex="0" aria-label="'+esc(t.i)+' 편집"':'')+'>'+
-          '<span class="it">'+esc(t.i)+(ckEdit?' <i class="pen">'+PEN+'</i>':'')+'</span><span class="nt">'+esc(t.n||'')+'</span>'+
-          '<button type="button" class="ck'+(t.s?' '+t.s:'')+'" data-id="'+esc(t.id)+'" aria-label="'+esc(t.i)+' · '+CK_LBL[t.s]+'">'+(ICON[t.s]||'')+'</button></div>';
+        var id=esc(t.id);
+        return '<div class="ci'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'">'+
+          '<span class="it">'+esc(t.i)+'<button type="button" class="pen" data-pen="'+id+'" data-f="p'+id+'" aria-label="품목 수정: '+esc(t.i)+'" title="품목 수정">'+PEN+'</button></span>'+
+          '<span class="nt">'+esc(t.n||'')+'</span>'+
+          WHO.map(function(w){ var s=t[w[0]]||'';
+            return '<button type="button" class="ck'+(s?' '+s:'')+'" data-id="'+id+'" data-who="'+w[0]+'" data-f="'+w[0]+id+'" aria-label="'+esc(t.i)+' '+w[1]+' · '+CK_LBL[s]+'">'+(ICON[s]||'')+'</button>';
+          }).join('')+'</div>';
       }).join('')+'</div></section>';
   });
-  if(!cs.length) html='<p class="ck-legend">품목이 없습니다. 편집에서 분류를 추가하세요.</p>';
+  if(!cs.length) html='<section class="day"><button type="button" class="add-first" data-act="addCat" data-c="">＋ 분류 추가</button></section>';
   clEl.innerHTML=html;
   document.getElementById('ckstrip').innerHTML=strip;
-  var need=tot-ex;
-  document.getElementById('ckl').innerHTML='챙김 <b>'+on+'</b> / '+need+(ex?' · 제외 '+ex:'')+' · 남음 '+(need-on);
-  document.getElementById('ckb').style.width=(need?on/need*100:0)+'%';
-  if(focId){ var el=clEl.querySelector((foc.classList.contains('ck')?'.ck':'.ci')+'[data-id="'+focId+'"]'); if(el) el.focus(); }
+  document.getElementById('ckl').innerHTML='챙김 · '+WHO.map(function(w){
+    var need=T.t-T[w[0]+'x']; return w[1]+' <b>'+T[w[0]]+'</b> / '+need;
+  }).join(' · ');
+  var nh=T.t-T.hx, nm=T.t-T.mx;
+  document.getElementById('ckb').style.width=(nh+nm?(T.h+T.m)/(nh+nm)*100:0)+'%';
+  if(focSel){ var el=clEl.querySelector('[data-f="'+focSel+'"]'); if(el) el.focus(); }
   setNavH(); spy();
 }
+function lastIdOf(c){ var id=null; items.forEach(function(t){ if(t.c===c) id=t.id; }); return id; }
 
-/* 체크 상태는 체크 칸을 누를 때만 변경 · 편집 모드에서는 줄을 누르면 편집 창 */
+/* 체크는 체크 칸, 수정은 연필 버튼을 누를 때만 */
 clEl.addEventListener('click',function(e){
   var b=e.target.closest('.ck');
-  if(b){ var id=b.getAttribute('data-id'), t=items.filter(function(x){return x.id===id})[0]; if(!t) return;
-    act({op:'set',id:id,s:t.s===''?'o':t.s==='o'?'x':''}); return; }
+  if(b){ var id=b.getAttribute('data-id'), w=b.getAttribute('data-who'), t=items.filter(function(x){return x.id===id})[0]; if(!t) return;
+    var s=t[w]||''; act({op:'set',id:id,who:w,s:s===''?'o':s==='o'?'x':''}); return; }
+  var p=e.target.closest('[data-pen]');
+  if(p){ openDlg('edit',items.filter(function(x){return x.id===p.getAttribute('data-pen')})[0]); return; }
   var a=e.target.closest('[data-act]');
   if(a){ var c=a.getAttribute('data-c');
-    if(a.dataset.act==='addItem') openDlg('add',{c:c});
+    if(a.dataset.act==='addItem') openDlg('add',{c:c,after:lastIdOf(c)});
+    else if(a.dataset.act==='addCat') openDlg('newcat',{after:lastIdOf(c)});
     else if(a.dataset.act==='renCat') openDlg('cat',{c:c});
-    else if(a.dataset.act==='delCat'){ var n=items.filter(function(t){return t.c===c}).length;
-      if(confirm('"'+c+'" 분류와 품목 '+n+'개를 삭제할까요?')) act({op:'delCat',c:c}); }
-    return; }
-  var r=ckEdit&&e.target.closest('.ci');
-  if(r) openDlg('edit',items.filter(function(x){return x.id===r.getAttribute('data-id')})[0]);
-});
-clEl.addEventListener('keydown',function(e){
-  var r=e.target.classList&&e.target.classList.contains('ci')&&ckEdit&&e.target;
-  if(r&&(e.key==='Enter'||e.key===' ')){ e.preventDefault(); r.click(); }
+  }
 });
 
-/* ---- 추가·편집 창 ---- */
+/* ---- 추가·수정 팝업 ---- */
 var dlg=document.getElementById('ckdlg'), fm=document.getElementById('ckform'), dlgMode='', dlgItem=null;
 function openDlg(mode,t){
   dlgMode=mode; dlgItem=t||{};
-  document.getElementById('dlg-t').textContent={add:'품목 추가',edit:'품목 편집',cat:'분류 이름 변경',newcat:'분류 추가'}[mode];
+  document.getElementById('dlg-t').textContent={add:'품목 추가',edit:'품목 수정',cat:'분류명 수정',newcat:'분류 추가'}[mode];
   fm.c.value=dlgItem.c||''; fm.i.value=dlgItem.i||''; fm.n.value=dlgItem.n||'';
-  document.getElementById('catlist').innerHTML=cats().map(function(c){return '<option value="'+esc(c)+'">'}).join('');
+  document.getElementById('catlist').innerHTML=mode==='newcat'||mode==='cat'?'':cats().map(function(c){return '<option value="'+esc(c)+'">'}).join('');
   fm.querySelector('.f-item').hidden=fm.querySelector('.f-note').hidden=mode==='cat';
+  fm.querySelector('.f-item span').textContent=mode==='newcat'?'첫 품목':'품목';
   fm.i.required=mode!=='cat';
-  document.getElementById('dlg-del').hidden=mode!=='edit';
+  var del=document.getElementById('dlg-del'); del.hidden=!(mode==='edit'||mode==='cat'); del.textContent=mode==='cat'?'분류 삭제':'삭제';
   dlg.showModal();
   (mode==='add'?fm.i:fm.c).focus();
 }
@@ -679,28 +688,23 @@ fm.addEventListener('submit',function(e){
   e.preventDefault();
   var c=fm.c.value.trim(), i=fm.i.value.trim(), n=fm.n.value.trim();
   if(!c||(dlgMode!=='cat'&&!i)) return;
+  if(dlgMode==='newcat' && cats().indexOf(c)>=0 && !confirm('"'+c+'" 분류가 이미 있습니다. 그 분류에 품목을 추가할까요?')) return;
   if(dlgMode==='cat'){ if(c!==dlgItem.c) act({op:'renameCat',from:dlgItem.c,to:c}); }
   else if(dlgMode==='edit'){ if(c!==dlgItem.c||i!==dlgItem.i||n!==(dlgItem.n||'')) act({op:'edit',id:dlgItem.id,c:c,i:i,n:n}); }
-  else act({op:'add',item:{id:newId(),c:c,i:i,n:n}});
+  else act({op:'add',after:dlgMode==='add'&&c!==dlgItem.c?lastIdOf(c):dlgItem.after,item:{id:newId(),c:c,i:i,n:n}});
   dlg.close();
 });
 document.getElementById('dlg-cancel').addEventListener('click',function(){ dlg.close(); });
 document.getElementById('dlg-del').addEventListener('click',function(){
-  if(confirm('"'+dlgItem.i+'" 품목을 삭제할까요?')){ act({op:'del',id:dlgItem.id}); dlg.close(); }
+  if(dlgMode==='cat'){ var c=dlgItem.c, k=items.filter(function(t){return t.c===c}).length;
+    if(confirm('"'+c+'" 분류와 품목 '+k+'개를 삭제할까요?')){ act({op:'delCat',c:c}); dlg.close(); } }
+  else if(confirm('"'+dlgItem.i+'" 품목을 삭제할까요?')){ act({op:'del',id:dlgItem.id}); dlg.close(); }
 });
-
-document.getElementById('ck-edit').addEventListener('click',function(){
-  ckEdit=!ckEdit; this.setAttribute('aria-pressed',ckEdit);
-  document.getElementById('ck-addcat').hidden=!ckEdit;
-  if(ckEdit && SYNC_URL && !lsGet(LS_KEY)) askKey();
-  ckRender();
-});
-document.querySelector('#ck-addcat button').addEventListener('click',function(){ openDlg('newcat',{}); });
 document.getElementById('ck-left').addEventListener('click',function(){
   ckLeft=!ckLeft; this.setAttribute('aria-pressed',ckLeft); ckRender();
 });
 document.getElementById('ck-reset').addEventListener('click',function(){
-  if(confirm('모든 체크(챙김·제외)를 지울까요?')) act({op:'reset'});
+  if(confirm('JH·JM 모든 체크(챙김·제외)를 지울까요?')) act({op:'reset'});
 });
 ckRender();
 

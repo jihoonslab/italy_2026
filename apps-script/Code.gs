@@ -2,7 +2,7 @@
  * 여행준비물 동기화 서버 (Google Apps Script 웹 앱)
  *
  * 설정 방법은 apps-script/README.md 참고.
- * 시트 '준비물' : id | 분류 | 품목 | 비고 | 체크(''=미체크, o=챙김, x=제외)
+ * 시트 '준비물' : id | 분류 | 품목 | 비고 | JH | JM   (체크: ''=미체크, o=챙김, x=제외)
  *  - 분류 순서는 시트에서 처음 나오는 순서, 분류 안 품목 순서는 시트 행 순서.
  *  - 시트에서 직접 고쳐도 됩니다(id 칸은 비우지 말 것. 새 행을 직접 넣을 때는 아무 고유한 값).
  *
@@ -10,15 +10,16 @@
  */
 const EDIT_KEY = 'CHANGE_ME';   // ← 편집 비밀번호로 바꾸세요. (바꾼 값은 GitHub에 올리지 마세요)
 const SHEET = '준비물';
-const HEAD = ['id', '분류', '품목', '비고', '체크'];
+const HEAD = ['id', '분류', '품목', '비고', 'JH', 'JM'];
+const W = 6;
 
 function sheet_() {
   const ss = SpreadsheetApp.getActive();
   let s = ss.getSheetByName(SHEET);
   if (!s) {
     s = ss.insertSheet(SHEET);
-    s.getRange('A:E').setNumberFormat('@');           // '12/6', '1' 같은 값이 날짜·숫자로 바뀌지 않도록
-    s.getRange(1, 1, 1, 5).setValues([HEAD]).setFontWeight('bold');
+    s.getRange('A:F').setNumberFormat('@');           // '12/6', '1' 같은 값이 날짜·숫자로 바뀌지 않도록
+    s.getRange(1, 1, 1, W).setValues([HEAD]).setFontWeight('bold');
     s.setFrozenRows(1);
   }
   return s;
@@ -27,11 +28,12 @@ function sheet_() {
 function read_(s) {
   const n = s.getLastRow();
   if (n < 2) return [];
-  return s.getRange(2, 1, n - 1, 5).getDisplayValues()
-    .map(r => ({ id: r[0], c: r[1], i: r[2], n: r[3], s: r[4] === 'o' || r[4] === 'x' ? r[4] : '' }))
+  return s.getRange(2, 1, n - 1, W).getDisplayValues()
+    .map(r => ({ id: r[0], c: r[1], i: r[2], n: r[3], h: ck_(r[4]), m: ck_(r[5]) }))
     .filter(x => x.id && x.c && x.i);
 }
 
+function ck_(v) { return v === 'o' || v === 'x' ? v : ''; }
 function txt_(v) { v = String(v == null ? '' : v).trim().slice(0, 200); return /^[=+@]/.test(v) ? "'" + v : v; }
 function row_(s, id) {
   const n = s.getLastRow();
@@ -56,15 +58,17 @@ function doPost(e) {
       case 'ping': break;
       case 'seed':   // 시트가 비어 있을 때만 초기 목록 올리기
         if (!read_(s).length && b.items && b.items.length)
-          s.getRange(2, 1, b.items.length, 5).setNumberFormat('@')
-            .setValues(b.items.map(x => [txt_(x.id), txt_(x.c), txt_(x.i), txt_(x.n), x.s === 'o' || x.s === 'x' ? x.s : '']));
+          s.getRange(2, 1, b.items.length, W).setNumberFormat('@')
+            .setValues(b.items.map(x => [txt_(x.id), txt_(x.c), txt_(x.i), txt_(x.n), ck_(x.h), ck_(x.m)]));
         break;
       case 'set':
-        if ((r = row_(s, b.id))) s.getRange(r, 5).setValue(b.s === 'o' || b.s === 'x' ? b.s : '');
+        if ((r = row_(s, b.id)) && (b.who === 'h' || b.who === 'm')) s.getRange(r, b.who === 'h' ? 5 : 6).setValue(ck_(b.s));
         break;
       case 'add':
-        r = s.getLastRow() + 1;
-        s.getRange(r, 1, 1, 5).setNumberFormat('@').setValues([[txt_(b.item.id), txt_(b.item.c), txt_(b.item.i), txt_(b.item.n), '']]);
+        // after(id) 행 바로 아래에 삽입, 없으면 맨 끝
+        r = b.after ? row_(s, b.after) : 0;
+        if (r) s.insertRowAfter(r); r = r ? r + 1 : s.getLastRow() + 1;
+        s.getRange(r, 1, 1, W).setNumberFormat('@').setValues([[txt_(b.item.id), txt_(b.item.c), txt_(b.item.i), txt_(b.item.n), '', '']]);
         break;
       case 'edit':
         if ((r = row_(s, b.id))) s.getRange(r, 2, 1, 3).setValues([[txt_(b.c), txt_(b.i), txt_(b.n)]]);
@@ -81,7 +85,7 @@ function doPost(e) {
         for (r = v.length - 1; r >= 1; r--) if (v[r][1] === b.c) s.deleteRow(r + 1);
         break;
       case 'reset':
-        if (s.getLastRow() > 1) s.getRange(2, 5, s.getLastRow() - 1, 1).clearContent();
+        if (s.getLastRow() > 1) s.getRange(2, 5, s.getLastRow() - 1, 2).clearContent();
         break;
       default:
         return out_({ ok: false, error: 'op' });
