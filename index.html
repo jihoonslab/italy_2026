@@ -257,6 +257,13 @@ footer{margin-top:32px;font-size:12px;color:var(--muted)}
 .dtb .q,.dtb th.q{text-align:center;font-variant-numeric:tabular-nums}
 .dtb col.c-st{width:92px}.dtb col.c-od{width:58px}.dtb col.c-q{width:44px}
 .dtb tfoot td{background:var(--head);font-weight:700}
+.gift{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.gift .g-c{background:var(--head);color:var(--accent);font-size:13px;font-weight:700;padding:8px 12px;border-top:1px solid var(--line)}
+.gift .g-c:first-child{border-top:0}
+.gift .g-c small{font-weight:400;color:var(--muted)}
+.gift ul{list-style:none;margin:0;padding:0}
+.gift li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-top:1px solid var(--line);font-size:14px;font-weight:500}
+.gift li b{flex:none;font-weight:500;color:var(--muted);font-size:13px}
 @media (max-width:600px){
   .dtb{font-size:13.5px}
   .dtb th,.dtb td{padding-inline:7px}
@@ -342,6 +349,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   <section class="day" id="duty" aria-label="면세품 구매현황">
     <div class="dh"><h2>면세품 구매현황<small id="duty-sum"></small></h2></div>
     <div class="dt-wrap"><table class="dtb" id="dtb"></table></div>
+  </section>
+  <section class="day" id="duty-gift" aria-label="사은품">
+    <div class="dh"><h2>사은품<small>신세계면세점 12/1 주문 · 총 4개</small></h2></div>
+    <div class="gift">
+      <div class="g-c">$65 이상 구매 시</div>
+      <ul><li><span>탄력크림 EX 5ml</span><b>1개</b></li><li><span>자음유액 15ml</span><b>1개</b></li><li><span>자음수 15ml</span><b>1개</b></li></ul>
+      <div class="g-c">알디콤D 14포 1개 구매 시 1개 추가 증정 <small>(960개 한정)</small></div>
+      <ul><li><span>알디콤 14포</span><b>2개</b></li></ul>
+    </div>
   </section>
   <footer>출처: 온라인면세점_구매현황_202612_이탈리아.xlsx</footer>
 </div>
