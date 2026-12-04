@@ -229,6 +229,7 @@ dialog input:focus,dialog select:focus{outline:2px solid var(--accent);outline-o
 .dlg-b .del{color:var(--todo);border-color:var(--todo)}
 .dlg-b .del[hidden]{display:none}
 .ci .it{min-width:0;font-weight:500}
+.ci .it.wide{grid-column:span 2}   /* 비고가 없으면 품목명이 비고 칸까지 써서 한 줄에 */
 .ci .nt{min-width:0;color:var(--muted);font-size:12.5px;line-height:1.4}
 .ci.o .it{color:var(--done)}
 .ci.x .it,.ci.x .nt{color:var(--muted);text-decoration:line-through}
@@ -831,8 +832,8 @@ function ckRender(){
         var id=esc(t.id);
         return '<div class="ci'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'" data-row="'+id+'">'+
           '<span class="grip" data-grip="'+id+'" title="끌어서 순서 변경" aria-hidden="true">'+GRIP+'</span>'+
-          '<span class="it">'+esc(t.i)+'<button type="button" class="pen" data-pen="'+id+'" data-f="p'+id+'" aria-label="품목 수정: '+esc(t.i)+'" title="품목 수정">'+PEN+'</button></span>'+
-          '<span class="nt">'+esc(t.n||'')+'</span>'+
+          '<span class="it'+(t.n?'':' wide')+'">'+esc(t.i)+'<button type="button" class="pen" data-pen="'+id+'" data-f="p'+id+'" aria-label="품목 수정: '+esc(t.i)+'" title="품목 수정">'+PEN+'</button></span>'+
+          (t.n?'<span class="nt">'+esc(t.n)+'</span>':'')+
           ckBtns(t,'')+'</div>';
       }).join('')+'</div></section>';
   });
