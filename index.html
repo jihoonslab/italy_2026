@@ -151,7 +151,7 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 
 /* 상단 메뉴 (체크리스트 / 일정표) */
 .menu{display:flex;gap:4px;padding:4px;background:var(--head);border:1px solid var(--line);border-radius:12px}
-.menu button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px;padding:9px 0;border-radius:9px;cursor:pointer;transition:background-color .18s,color .18s}
+.menu button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:clamp(13px,3.7vw,15px);white-space:nowrap;padding:9px 2px;border-radius:9px;cursor:pointer;transition:background-color .18s,color .18s}
 .menu button:hover{color:var(--accent)}
 .menu button[aria-selected="true"]{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(37,35,58,.12)}
 .menu button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -244,6 +244,24 @@ dialog input:focus,dialog select:focus{outline:2px solid var(--accent);outline-o
 }
 
 footer{margin-top:32px;font-size:12px;color:var(--muted)}
+/* 면세품 구매현황 표: 구매처·주문일자는 같은 값이 이어지면 병합(rowspan) */
+.dt-wrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.dtb{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.dtb th{background:var(--head);color:var(--muted);font-size:12px;font-weight:500;text-align:left;padding:9px 10px;white-space:nowrap}
+.dtb td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.dtb td[rowspan]{border-right:1px solid var(--line)}
+.dtb .st{font-weight:700;color:var(--accent);word-break:keep-all}
+.dtb .od{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dtb .pn{min-width:0;font-weight:500;line-height:1.4;overflow-wrap:anywhere}
+.dtb .pn small{display:block;margin-top:2px;font-weight:400;font-size:12px;color:var(--muted)}
+.dtb .q,.dtb th.q{text-align:center;font-variant-numeric:tabular-nums}
+.dtb col.c-st{width:92px}.dtb col.c-od{width:58px}.dtb col.c-q{width:44px}
+.dtb tfoot td{background:var(--head);font-weight:700}
+@media (max-width:600px){
+  .dtb{font-size:13.5px}
+  .dtb th,.dtb td{padding-inline:7px}
+  .dtb col.c-st{width:66px}.dtb col.c-od{width:58px}.dtb col.c-q{width:40px}
+}
 
 /* 당겨서 새로고침 (홈 화면 앱에서만) */
 .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);z-index:20;display:flex;align-items:center;gap:6px;
@@ -284,6 +302,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="topbar" id="topbar">
   <div class="menu" role="tablist" aria-label="메뉴">
     <button role="tab" id="tab-check" aria-controls="pg-check" aria-selected="true">여행준비물</button>
+    <button role="tab" id="tab-duty" aria-controls="pg-duty" aria-selected="false" tabindex="-1">면세품 구매현황</button>
     <button role="tab" id="tab-sched" aria-controls="pg-sched" aria-selected="false" tabindex="-1">일정표</button>
   </div>
   <nav id="nav-check" aria-label="분류 이동"><div class="strip fx" id="ckstrip"></div></nav>
@@ -317,6 +336,14 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
       <div class="dlg-b"><button type="button" id="dlg-del" class="del">삭제</button><span></span><button type="button" id="dlg-cancel">취소</button><button type="submit" class="pri">저장</button></div>
     </form>
   </dialog>
+</div>
+
+<div id="pg-duty" role="tabpanel" aria-labelledby="tab-duty" hidden>
+  <section class="day" id="duty" aria-label="면세품 구매현황">
+    <div class="dh"><h2>면세품 구매현황<small id="duty-sum"></small></h2></div>
+    <div class="dt-wrap"><table class="dtb" id="dtb"></table></div>
+  </section>
+  <footer>출처: 온라인면세점_구매현황_202612_이탈리아.xlsx</footer>
 </div>
 
 <div id="pg-sched" role="tabpanel" aria-labelledby="tab-sched" hidden>
@@ -987,13 +1014,56 @@ actMany(dutyCatFixOps(items));
 ckRender();
 pull();
 
-/* ===== 상단 메뉴 (여행준비물 / 일정표) ===== */
+/* ===== 면세품 구매현황 (온라인면세점_구매현황_202612_이탈리아.xlsx) · [구매처, 주문일자, 브랜드, 상품명, 수량] ===== */
+var DUTY=[
+["신세계면세점","2026-12-01","브랜든","브랜든 세이프 플러스 월렛백 애쉬블랙",1],
+["신세계면세점","2026-12-01","브랜든","브랜든 부피순삭 압축파우치 2세대 차콜 그레이M",1],
+["신세계면세점","2026-12-01","브랜든","브랜든 부피순삭 압축파우치 2세대 소프트 카키M",1],
+["신세계면세점","2026-12-01","듀벨","[본품] 듀벨 여행용 샤워기 석회방지 필터세트",1],
+["신세계면세점","2026-12-01","듀벨","[리필필터]여행용 샤워기세디먼트 4ea 세트",1],
+["신세계면세점","2026-12-01","듀이셀","[2개 이상 52%]프라이빗케어 마스크 듀오(1+1)",1],
+["신세계면세점","2026-12-01","알디콤","[1+1]알디콤D (14포)",1],
+["신세계면세점","2026-12-01","설화수","New 자음2종 세트(에센셜 데일리 2종)",1],
+["신세계면세점","2026-12-01","키엘","울트라 훼이셜 크림 125ML",1],
+["신세계면세점","2026-12-01","에스티 로더","Advanced Night Repair 어드밴스드 나이트 리페어 싱크로나이즈드 멀티-리커버리",1],
+["신세계면세점","2026-11-28","스노우피크","경량 타슬란 스탠드넥 경량 다운 자켓 블랙 95",1],
+["신세계면세점","2026-11-28","휴족시간","지압자극시트 4매X5팩",1],
+["신세계면세점","2026-11-28","키엘","페이셜 퓨얼 인바이거레이팅 모이스처라이저 트리트먼트 포 맨",1],
+["신세계면세점","2026-10-08","이삭토스트","이삭토스트 소스 (260g)",1],
+["신라면세점","2026-12-04","슈피겐 SPIGEN","70W USB 5포트 여행용 어댑터 (블랙)",1],
+["신라면세점","2026-12-04","에스트라 AESTURA","[2개이상구매] 아토베리어365 크림 듀오 기획세트",2],
+["신라면세점","2026-12-04","에가든 EGARDEN","트래블러 슬링 스트랩 블랙",1],
+["신라면세점","2026-12-04","엑토 ACTTO","월드 트래블 어댑터",1],
+["신라면세점","2026-11-18","티르티르 TIRTIR","워터리즘 글로우 틴트 미니_03샌드몬드",1],
+["신라면세점","2026-11-17","티르티르 TIRTIR","워터리즘 글로우 틴트 미니_07카시스플럼",1],
+["대한항공 스카이샵","","TWG Tea","[온라인 전용] TWG Tea 크림 카라멜 티 (15개입) (원산지: 싱가포르)",1],
+["대한항공 스카이샵","","페리에 주에","[쿠폰혜택가 $139] [샴페인] 페리에 주에 벨 에포크 2018 (원산지: 프랑스)",1]
+];
+(function(){
+  /* 같은 값이 몇 줄 이어지는지 (k열 기준, 주문일자는 같은 구매처 안에서만) */
+  function span(i,k){ var n=1; while(i+n<DUTY.length && DUTY[i+n][0]===DUTY[i][0] && DUTY[i+n][k]===DUTY[i][k]) n++; return n; }
+  function md(s){ var m=/^\d{4}-(\d\d)-(\d\d)$/.exec(s); return m?(+m[1])+'/'+(+m[2]):'–'; }
+  var q=0, html='<colgroup><col class="c-st"><col class="c-od"><col><col class="c-q"></colgroup>'+
+    '<thead><tr><th>구매처</th><th>주문일자</th><th>상품명</th><th class="q">수량</th></tr></thead><tbody>';
+  DUTY.forEach(function(r,i){
+    var tr='<tr>', p=DUTY[i-1];
+    if(!p||p[0]!==r[0]){ var a=span(i,0); tr+='<td class="st"'+(a>1?' rowspan="'+a+'"':'')+'>'+esc(r[0].replace(/(.)(면세점)$/,'$1 $2'))+'</td>'; }
+    if(!p||p[0]!==r[0]||p[1]!==r[1]){ var b=span(i,1); tr+='<td class="od"'+(b>1?' rowspan="'+b+'"':'')+'>'+md(r[1])+'</td>'; }
+    tr+='<td class="pn">'+esc(r[3])+'<small>'+esc(r[2])+'</small></td><td class="q">'+r[4]+'</td></tr>';
+    html+=tr; q+=r[4];
+  });
+  html+='</tbody><tfoot><tr><td colspan="3">합계 '+DUTY.length+'개 품목</td><td class="q">'+q+'</td></tr></tfoot>';
+  document.getElementById('dtb').innerHTML=html;
+  document.getElementById('duty-sum').textContent=DUTY.length+'개 품목 · 수량 '+q;
+})();
+
+/* ===== 상단 메뉴 (여행준비물 / 면세품 구매현황 / 일정표) ===== */
 var TAB_KEY='italy2026-tab', tabs=[].slice.call(document.querySelectorAll('.menu [role=tab]'));
 function showTab(id,focus){
   tabs.forEach(function(t){
     var on=t.id===id; t.setAttribute('aria-selected',on); t.tabIndex=on?0:-1;
     document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
-    document.getElementById(t.id==='tab-check'?'nav-check':'nav-sched').hidden=!on;
+    var nv=document.getElementById({'tab-check':'nav-check','tab-sched':'nav-sched'}[t.id]); if(nv) nv.hidden=!on;
     if(on && focus) t.focus();
   });
   try{ localStorage.setItem(TAB_KEY,id); }catch(e){}
@@ -1016,7 +1086,7 @@ tabs.forEach(function(t,i){
   var a=document.querySelector('#strip a[data-date="'+today+'"]'), saved=null;
   try{ saved=localStorage.getItem(TAB_KEY); }catch(e){}
   var h=location.hash.slice(1), el=h&&document.getElementById(h), pg=el&&el.closest('[role=tabpanel]');
-  var id=pg?pg.getAttribute('aria-labelledby'):(/^tab-(check|sched)$/.test(saved)?saved:(a?'tab-sched':'tab-check'));
+  var id=pg?pg.getAttribute('aria-labelledby'):(/^tab-(check|duty|sched)$/.test(saved)?saved:(a?'tab-sched':'tab-check'));
   showTab(id);
   if(pg) el.scrollIntoView();
   if(a){a.classList.add('now'); if(id==='tab-sched' && !pg){ var s=document.querySelector(a.getAttribute('href')); if(s) s.scrollIntoView(); }}
