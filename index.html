@@ -185,9 +185,15 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 .ck.ro:hover{border-color:var(--line)}
 .ck-legend{font-size:12.5px;color:var(--muted)}
 .cl{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.cl-th,.ci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) 34px 34px;gap:10px;align-items:center;padding:7px 14px}
+.cl-th,.ci{display:grid;grid-template-columns:20px minmax(0,1.1fr) minmax(0,.9fr) 34px 34px;gap:10px;align-items:center;padding:7px 14px 7px 6px}
 .cl-th{background:var(--head);font-size:12px;color:var(--muted);padding-block:9px}
-.cl-th span:nth-child(n+3){text-align:center}
+.cl-th span:nth-child(n+4){text-align:center}
+.grip{display:grid;place-items:center;align-self:stretch;margin-block:-7px;color:var(--muted);opacity:.55;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.grip svg{width:12px;height:16px}
+.grip:hover{opacity:1;color:var(--accent)}
+.ci.drag{position:relative;z-index:3;background:var(--card);box-shadow:0 6px 18px rgba(37,35,58,.22);border-radius:6px;cursor:grabbing}
+.ci.drag .grip{opacity:1;color:var(--accent)}
+.cl.dragging{-webkit-user-select:none;user-select:none}
 .day.full h2 small{color:var(--done)}
 .ci{border-top:1px solid var(--line)}
 .pen{appearance:none;display:inline-grid;place-items:center;width:26px;height:26px;margin:-4px 0 -4px 2px;padding:0;vertical-align:middle;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
@@ -228,7 +234,7 @@ dialog input:focus,dialog select:focus{outline:2px solid var(--accent);outline-o
 .ck.x{background:var(--todo-bg);border-color:var(--todo);color:var(--todo)}
 .ck:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (max-width:600px){
-  .cl-th,.ci{grid-template-columns:minmax(0,1fr) minmax(0,.75fr) 30px 30px;gap:6px;padding-inline:12px 8px}
+  .cl-th,.ci{grid-template-columns:18px minmax(0,1fr) minmax(0,.75fr) 30px 30px;gap:6px;padding-inline:2px 8px}
   .ck{width:26px;height:26px}
 }
 
@@ -759,6 +765,7 @@ function actMany(ops){
 }
 function cats(){ var a=[]; items.forEach(function(t){ if(a.indexOf(t.c)<0) a.push(t.c); }); return a; }
 function ckRender(){
+  if(drag){ drag.pending=true; return; }   /* 끄는 중에는 다시 그리지 않고, 놓은 뒤에 */
   var foc=document.activeElement, focSel=foc&&foc.getAttribute&&foc.getAttribute('data-f');
   var cs=cats(), html='', strip='<a href="#ck-sum">준비현황</a>', T={t:0,h:0,m:0,hx:0,mx:0};
   cs.forEach(function(c,gi){
@@ -771,10 +778,11 @@ function ckRender(){
       '<h2>'+esc(c)+'<button type="button" class="pen" data-act="renCat" data-c="'+esc(c)+'" data-f="r'+gi+'" aria-label="분류명 수정: '+esc(c)+'" title="분류명 수정">'+PEN+'</button>'+
       '<small>JH '+G.h+'/'+(G.t-G.hx)+' · JM '+G.m+'/'+(G.t-G.mx)+'</small></h2>'+
       '<div class="rt"><button type="button" data-act="addCat" data-c="'+esc(c)+'" data-f="c'+gi+'">＋ 분류</button><button type="button" data-act="addItem" data-c="'+esc(c)+'" data-f="i'+gi+'">＋ 품목</button></div>'+
-      '</div><div class="cl"><div class="cl-th"><span>품목</span><span>비고</span>'+WHO.map(function(w){ return '<span'+(w[0]===me?' class="mine" title="이 기기(나)"':'')+'>'+w[1]+'</span>'; }).join('')+'</div>'+
+      '</div><div class="cl"><div class="cl-th"><span></span><span>품목</span><span>비고</span>'+WHO.map(function(w){ return '<span'+(w[0]===me?' class="mine" title="이 기기(나)"':'')+'>'+w[1]+'</span>'; }).join('')+'</div>'+
       vis.map(function(t){
         var id=esc(t.id);
-        return '<div class="ci'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'">'+
+        return '<div class="ci'+(t.h&&t.m?(t.h==='x'&&t.m==='x'?' x':' o'):'')+'" data-row="'+id+'">'+
+          '<span class="grip" data-grip="'+id+'" title="끌어서 순서 변경" aria-hidden="true">'+GRIP+'</span>'+
           '<span class="it">'+esc(t.i)+'<button type="button" class="pen" data-pen="'+id+'" data-f="p'+id+'" aria-label="품목 수정: '+esc(t.i)+'" title="품목 수정">'+PEN+'</button></span>'+
           '<span class="nt">'+esc(t.n||'')+'</span>'+
           ckBtns(t,'')+'</div>';
@@ -812,6 +820,69 @@ function renderTagBoxes(){
   });
 }
 function lastIdOf(c){ var id=null; items.forEach(function(t){ if(t.c===c) id=t.id; }); return id; }
+
+/* ---- 분류 안 품목 순서 바꾸기: 왼쪽 손잡이(⋮⋮)를 끌어서 놓기 ----
+   시트에는 기존 연산(del → add after → 체크 복원)으로 보내므로 Apps Script를 바꿀 필요 없음 */
+var GRIP='<svg viewBox="0 0 12 16" aria-hidden="true"><g fill="currentColor"><circle cx="3.5" cy="3" r="1.4"/><circle cx="8.5" cy="3" r="1.4"/><circle cx="3.5" cy="8" r="1.4"/><circle cx="8.5" cy="8" r="1.4"/><circle cx="3.5" cy="13" r="1.4"/><circle cx="8.5" cy="13" r="1.4"/></g></svg>';
+var drag=null;
+function itemOf(id){ for(var k=0;k<items.length;k++) if(items[k].id===id) return items[k]; return null; }
+/* id 품목을 after 품목 바로 아래로 옮기는 연산 */
+function moveOps(id,after){
+  var t=itemOf(id), ops=[{op:'del',id:id},{op:'add',after:after,item:{id:t.id,c:t.c,i:t.i,n:t.n}}];
+  if(t.h) ops.push({op:'set',id:id,who:'h',s:t.h});
+  if(t.m) ops.push({op:'set',id:id,who:'m',s:t.m});
+  return ops;
+}
+clEl.addEventListener('pointerdown',function(e){
+  var g=e.target.closest('[data-grip]'); if(!g||drag||(e.pointerType==='mouse'&&e.button!==0)) return;
+  e.preventDefault();
+  var row=g.closest('.ci'), box=row.parentNode, r=row.getBoundingClientRect();
+  drag={id:g.getAttribute('data-grip'),row:row,box:box,pid:e.pointerId,off:e.clientY-r.top,y:e.clientY,
+    first:row.previousElementSibling,pending:false,raf:0};
+  try{ g.setPointerCapture(e.pointerId); }catch(x){}
+  row.classList.add('drag'); box.classList.add('dragging');
+  drag.raf=requestAnimationFrame(dragTick);
+});
+function dragPlace(){
+  var d=drag, row=d.row;
+  /* 손가락 위치가 이웃 행의 가운데를 넘으면 그 자리로 옮김 */
+  var sib;
+  while((sib=row.previousElementSibling)&&sib.classList.contains('ci')){
+    var a=sib.getBoundingClientRect(); if(d.y<a.top+a.height/2) d.box.insertBefore(row,sib); else break; }
+  while((sib=row.nextElementSibling)){
+    var b=sib.getBoundingClientRect(); if(d.y>b.top+b.height/2) d.box.insertBefore(row,sib.nextSibling); else break; }
+  row.style.transform='';
+  var top=row.getBoundingClientRect().top, bx=d.box.getBoundingClientRect(), rh=row.offsetHeight;
+  var dy=d.y-d.off-top, min=bx.top-top, max=bx.bottom-rh-top;
+  row.style.transform='translateY('+Math.max(min,Math.min(max,dy))+'px)';
+}
+/* 화면 위·아래 가장자리 가까이 끌면 자동 스크롤 */
+function dragTick(){
+  if(!drag) return;
+  var top=(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh'))||0)+40, h=innerHeight, v=0;
+  if(drag.y<top) v=-Math.min(14,(top-drag.y)/3); else if(drag.y>h-50) v=Math.min(14,(drag.y-h+50)/3);
+  if(v) scrollBy(0,v);
+  dragPlace();
+  drag.raf=requestAnimationFrame(dragTick);
+}
+clEl.addEventListener('pointermove',function(e){ if(drag&&e.pointerId===drag.pid){ e.preventDefault(); drag.y=e.clientY; } });
+function dragEnd(e){
+  if(!drag||e.pointerId!==drag.pid) return;
+  var d=drag; drag=null; cancelAnimationFrame(d.raf);
+  d.row.classList.remove('drag'); d.box.classList.remove('dragging'); d.row.style.transform='';
+  var prev=d.row.previousElementSibling, ops=[];
+  if(e.type==='pointerup' && prev!==d.first){
+    if(prev&&prev.classList.contains('ci')) ops=moveOps(d.id,prev.getAttribute('data-row'));
+    else{   /* 분류 맨 위로: 바로 아래 품목(nx)의 앞 품목 뒤에 둠 · nx가 전체 첫 품목이면 nx 뒤에 둔 뒤 nx를 다시 그 뒤로 */
+      var nx=d.row.nextElementSibling.getAttribute('data-row'), k=items.indexOf(itemOf(nx));
+      if(k>0) ops=moveOps(d.id,items[k-1].id);
+      else{ actMany(moveOps(d.id,nx)); ops=moveOps(nx,d.id); }
+    }
+  }
+  if(ops.length) actMany(ops); else ckRender();
+}
+clEl.addEventListener('pointerup',dragEnd);
+clEl.addEventListener('pointercancel',dragEnd);
 
 /* 체크는 체크 칸, 수정은 연필 버튼을 누를 때만 */
 clEl.addEventListener('click',ckClick);
@@ -940,7 +1011,7 @@ tabs.forEach(function(t,i){
   }
   function hide(){ ind.classList.add('back'); ind.classList.remove('ready'); ind.style.opacity=0; ind.style.transform='translate(-50%,-60px)'; }
   addEventListener('touchstart',function(e){
-    y0=(window.scrollY<=0&&e.touches.length===1&&!document.querySelector('dialog[open]'))?e.touches[0].clientY:null; d=0;
+    y0=(window.scrollY<=0&&e.touches.length===1&&!document.querySelector('dialog[open]')&&!(e.target.closest&&e.target.closest('.grip')))?e.touches[0].clientY:null; d=0;
   },{passive:true});
   addEventListener('touchmove',function(e){
     if(y0===null) return;
