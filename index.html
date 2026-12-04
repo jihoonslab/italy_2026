@@ -151,7 +151,7 @@ section.day{margin-top:30px;scroll-margin-top:calc(env(safe-area-inset-top,0px) 
 
 /* 상단 메뉴 (체크리스트 / 일정표) */
 .menu{display:flex;gap:4px;padding:4px;background:var(--head);border:1px solid var(--line);border-radius:12px}
-.menu button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:clamp(13px,3.7vw,15px);white-space:nowrap;padding:9px 2px;border-radius:9px;cursor:pointer;transition:background-color .18s,color .18s}
+.menu button{flex:1;appearance:none;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:clamp(15px,4.3vw,17px);line-height:1.25;white-space:nowrap;padding:8px 2px;border-radius:9px;cursor:pointer;transition:background-color .18s,color .18s}
 .menu button:hover{color:var(--accent)}
 .menu button[aria-selected="true"]{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(37,35,58,.12)}
 .menu button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
@@ -309,7 +309,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div class="topbar" id="topbar">
   <div class="menu" role="tablist" aria-label="메뉴">
     <button role="tab" id="tab-check" aria-controls="pg-check" aria-selected="true">여행준비물</button>
-    <button role="tab" id="tab-duty" aria-controls="pg-duty" aria-selected="false" tabindex="-1">면세품 구매현황</button>
+    <button role="tab" id="tab-duty" aria-controls="pg-duty" aria-selected="false" tabindex="-1">면세품<br>구매현황</button>
     <button role="tab" id="tab-sched" aria-controls="pg-sched" aria-selected="false" tabindex="-1">일정표</button>
   </div>
   <nav id="nav-check" aria-label="분류 이동"><div class="strip fx" id="ckstrip"></div></nav>
